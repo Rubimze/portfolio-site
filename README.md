@@ -1,5 +1,5 @@
-# 🌐 Matheus Rubim - Portfólio Front-end
 
+# Matheus Rubim - Portfólio Front-end
 
 <div align="center">
 
@@ -10,7 +10,7 @@
 ![Java Backend](https://img.shields.io/badge/API_Contato-Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 
 <p align="center">
-  <strong>Interface desenvolvida em Vanilla Web Technologies, hospedada no GitHub Pages e integrada à API Java.</strong>
+  <strong>Interface desenvolvida em HTML5 e CSS3, hospedada no GitHub Pages e integração com API Java para envio de formulário para contato.</strong>
 </p>
 
 [Acessar Portfólio Online](https://rubimze.github.io/portfolio-site/)
