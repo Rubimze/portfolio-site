@@ -3,6 +3,7 @@
 ========================================== */
 /* Paleta de Cores Padrão (Light Mode) */
 :root {
+    color-scheme: light;
     --bg-main: #FAF9F6;
     /* Off-white orgânico */
     --bg-secondary: #FFFFFF;
@@ -11,13 +12,17 @@
     --accent: #6366F1;
     /* Indigo vibrante */
     --accent-hover: #4F46E5;
+    --code-arg: #047857;
+    /* Verde esmeralda para parâmetro ativo (contraste AA no light mode) */
+    --code-arg-bg: rgba(16, 185, 129, 0.12);
+    --code-arg-border: rgba(5, 150, 105, 0.3);
+    --code-arg-glow: rgba(16, 185, 129, 0.35);
     --shadow: rgba(99, 102, 241, 0.15);
     /* Sombra difusa da cor primária */
     --input-bg: #F3F4F6;
     --input-idle-bg: rgba(99, 102, 241, 0.05);
     /* Leve tom indigo nos campos de formulário */
     --input-border: rgba(99, 102, 241, 0.15);
-    --overlay: rgba(31, 41, 55, 0.7);
     --glass-bg: rgba(250, 249, 246, 0.7);
     /* Para o glassmorphism */
     --blob-1: rgba(99, 102, 241, 0.15);
@@ -27,6 +32,7 @@
 
 /* Paleta de Cores Alternativa (Dark Mode) - Ativada via JS */
 [data-theme="dark"] {
+    color-scheme: dark;
     --bg-main: #0B0F19;
     /* Midnight blue muito escuro */
     --bg-secondary: #131B2F;
@@ -34,11 +40,15 @@
     --text-muted: #9CA3AF;
     --accent: #818CF8;
     --accent-hover: #A5B4FC;
+    --code-arg: #34D399;
+    /* Verde menta estilo IDE para parâmetro no dark mode */
+    --code-arg-bg: rgba(52, 211, 153, 0.14);
+    --code-arg-border: rgba(52, 211, 153, 0.35);
+    --code-arg-glow: rgba(52, 211, 153, 0.45);
     --shadow: rgba(0, 0, 0, 0.5);
     --input-bg: #1F2937;
     --input-idle-bg: rgba(129, 140, 248, 0.08);
     --input-border: rgba(129, 140, 248, 0.2);
-    --overlay: rgba(11, 15, 25, 0.85);
     --glass-bg: rgba(11, 15, 25, 0.6);
     --blob-1: rgba(129, 140, 248, 0.15);
     --blob-2: rgba(244, 114, 182, 0.15);
@@ -47,7 +57,6 @@
 /* ==========================================
    2. CONFIGURAÇÕES GERAIS E RESET
 ========================================== */
-/* Reset de margens e definição da fonte base */
 * {
     margin: 0;
     padding: 0;
@@ -55,14 +64,13 @@
     font-family: "Poppins", sans-serif;
 }
 
-/* Ativa o deslizamento suave ao clicar em links âncora (#) */
+/* Deslizamento suave e compensação do header sticky */
 html {
     scroll-behavior: smooth;
     scroll-padding-top: 100px;
     overscroll-behavior-x: none;
 }
 
-/* Cor de fundo base e altura mínima cobrindo a tela toda */
 body {
     background-color: var(--bg-main);
     color: var(--text-main);
@@ -76,9 +84,10 @@ body {
     overflow-x: hidden;
     width: 100%;
     position: relative;
+    isolation: isolate;
 }
 
-/* Background Blobs Orgânicos para vida ao layout */
+/* Background Blobs Orgânicos */
 .overflow-wrapper::before,
 .overflow-wrapper::after {
     content: "";
@@ -117,40 +126,156 @@ body {
     }
 }
 
-/* Container principal para limitar a largura do conteúdo e centralizar */
+/* Container principal */
 .interface {
     max-width: 1400px;
     margin: 0 auto;
     padding: 0 20px;
 }
 
-/* Classe utilitária para alinhamento rápido */
 .flex {
     display: flex;
 }
 
-/* Botões de chamada para ação (CTAs) globais */
+/* ==========================================
+   3. UTILITÁRIOS E COMPONENTES GLOBAIS (DRY)
+========================================== */
+/* Assinatura Tipográfica em Sintaxe Java POO: rubim.dev(trabalhando); */
+.logo-code,
+.logo-code span {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.logo-code {
+    display: inline-flex;
+    align-items: center;
+    font-size: 18px;
+    line-height: 1.2;
+    letter-spacing: -0.4px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.2s ease;
+}
+
+.logo-code .code-obj {
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+.logo-code .code-dot,
+.logo-code .code-method {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.logo-code .code-punct {
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.logo-code .code-arg {
+    display: inline-flex;
+    align-items: center;
+    color: var(--code-arg);
+    background-color: var(--code-arg-bg);
+    border: 1px solid var(--code-arg-border);
+    border-radius: 6px;
+    padding: 1px 7px;
+    margin: 0 2px;
+    font-weight: 700;
+    font-style: italic;
+    transition: background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Cursor estilo IDE exclusivo no argumento dinâmico do cabeçalho */
+#header-code-arg::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 3px;
+    background-color: var(--code-arg);
+    border-radius: 1px;
+    opacity: 0.75;
+    animation: caret-blink 1.1s steps(2, start) infinite;
+}
+
+/* Destaque luminoso durante a troca dinâmica de seção no scroll */
+#header-code-arg.is-updating {
+    border-color: var(--code-arg);
+    box-shadow: 0 0 0 3px var(--code-arg-bg), 0 0 16px var(--code-arg-glow);
+    transform: translateY(-1px) scale(1.06);
+}
+
+#header-code-arg.is-updating::after {
+    opacity: 1;
+    animation: none;
+}
+
+@keyframes caret-blink {
+    0%,
+    100% {
+        opacity: 0.85;
+    }
+
+    50% {
+        opacity: 0;
+    }
+}
+
+@media (hover: hover) {
+    a.logo-code:hover {
+        transform: scale(1.03);
+    }
+}
+
+/* Botões de chamada para ação (CTAs) */
+.mrs-contato a,
 .mrs-contato button {
+    display: inline-block;
     padding: 10px 40px;
     font-size: 18px;
     font-weight: 600;
+    line-height: normal;
+    text-decoration: none;
     background-color: var(--accent);
     color: #ffffff;
     border: 0;
     border-radius: 30px;
     cursor: pointer;
-    transition: .2s;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-/* ==========================================
-   4. UTILITÁRIOS (DRY CLASSES)
-========================================== */
+/* Botões circulares de redes sociais */
+.mrs-social .mrs-btn-social {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    color: #ffffff;
+    font-size: 22px;
+    cursor: pointer;
+    margin: 0 5px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+/* Card com efeito glassmorphism */
 .glass-card {
     background-color: var(--glass-bg);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(128, 128, 128, 0.1);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Títulos de seção */
@@ -164,44 +289,52 @@ h2.titulo span {
     color: var(--accent);
 }
 
-/* Efeito hover genérico para botões */
+/* Acessibilidade de foco via teclado (Tab) sem poluir cliques de mouse */
+a:focus-visible,
+button:focus-visible,
+input[type="submit"]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Efeito hover unificado apenas para botões de ação e sociais (dispositivos com cursor) */
 @media (hover: hover) {
 
-    button:hover,
-    form .mrs-enviar input:hover {
-        box-shadow: 0px 0px 15px var(--accent);
+    .mrs-contato a:hover,
+    .mrs-contato button:hover,
+    form .mrs-enviar input:hover,
+    .mrs-social .mrs-btn-social:hover {
+        box-shadow: 0 0 15px var(--accent);
         transform: scale(1.05);
     }
 }
 
 /* ==========================================
-   3. CABEÇALHO (HEADER INTELIGENTE)
+   4. CABEÇALHO FIXO (STICKY HEADER)
 ========================================== */
-/* Fixa o cabeçalho no topo (sticky) com transição de movimento e sombra */
 header {
     padding: 20px 0;
     position: sticky;
     top: 0;
+    width: 100%;
     z-index: 9999;
     background-color: var(--glass-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    transition: top 0.4s ease-in-out, box-shadow 0.3s ease-in-out;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.08);
+    transition: box-shadow 0.3s ease-in-out;
 }
 
-/* Classes controladas pelo JS para ocultar/mostrar o menu ao rolar */
-.header-escondido {
-    top: -150px;
-}
-
+/* Sombra ativada pelo JS ao iniciar a rolagem */
 .header-com-sombra {
-    box-shadow: 0 4px 15px var(--shadow);
+    box-shadow: 0 4px 18px var(--shadow);
 }
 
-header .logo img {
-    max-width: 150px;
-    justify-content: center;
+header .logo {
+    flex-shrink: 0;
+    min-width: 26.5ch;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 18px;
 }
 
 header>.interface {
@@ -211,16 +344,18 @@ header>.interface {
 }
 
 /* Links do menu desktop */
-header a {
+header nav.menu-desktop a {
     color: var(--text-muted);
     text-decoration: none;
     display: inline-block;
-    transition: .2s;
+    transition: color 0.2s ease, transform 0.2s ease;
 }
 
-header nav.menu-desktop a:hover {
-    color: var(--accent);
-    transform: scale(1.05);
+@media (hover: hover) {
+    header nav.menu-desktop a:hover {
+        color: var(--accent);
+        transform: scale(1.05);
+    }
 }
 
 header nav ul {
@@ -229,16 +364,16 @@ header nav ul {
 
 header nav.menu-desktop ul li {
     display: inline-block;
-    padding: 0 40px;
+    padding: 0 28px;
 }
 
 /* ==========================================
-   4. MENU MOBILE E BOTÃO DE TEMA
+   5. MENU MOBILE E BOTÃO DE TEMA
 ========================================== */
-/* Menu lateral fora da tela (TranslateX) para animação fluida */
 .menu-mobile {
     background-color: var(--bg-secondary);
     height: 100vh;
+    height: 100dvh;
     position: fixed;
     top: 0;
     right: 0;
@@ -246,11 +381,11 @@ header nav.menu-desktop ul li {
     width: 70%;
     max-width: 500px;
     transform: translateX(100%);
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
     transition: transform 0.4s ease-in-out;
 }
 
-/* Classe ativada via JS para deslizar o menu para dentro da tela */
 .menu-mobile.abrir-menu {
     transform: translateX(0);
 }
@@ -264,7 +399,6 @@ header nav.menu-desktop ul li {
     cursor: pointer;
     background: transparent;
     border: none;
-    outline: none;
 }
 
 .menu-mobile .mrs-fechar i {
@@ -273,18 +407,22 @@ header nav.menu-desktop ul li {
 }
 
 .menu-mobile nav ul {
+    list-style-type: none;
     text-align: right;
 }
 
 .menu-mobile nav ul li a {
     color: var(--text-main);
     font-size: 20px;
-    font-weight: 550;
+    font-weight: 600;
     padding: 20px 8%;
     display: block;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.menu-mobile nav ul li a:hover {
+.menu-mobile nav ul li a:hover,
+.menu-mobile nav ul li a:active {
     background-color: var(--input-bg);
     color: var(--accent);
 }
@@ -308,32 +446,33 @@ header nav.menu-desktop ul li {
     display: none;
     background: transparent;
     border: none;
-    outline: none;
     padding: 0;
+    flex-shrink: 0;
 }
 
 .mrs-abrir-menu i {
     color: var(--accent);
     font-size: 40px;
-    transition: 0.2s;
+    transition: color 0.2s ease, transform 0.2s ease;
     display: inline-block;
 }
 
-.mrs-abrir-menu:hover i {
-    color: var(--accent-hover);
-    transform: scale(1.1);
+@media (hover: hover) {
+    .mrs-abrir-menu:hover i {
+        color: var(--accent-hover);
+        transform: scale(1.1);
+    }
 }
 
-/* Botão de troca de tema circular */
+/* Botão circular de troca de tema */
 .mrs-tema {
     background: transparent;
     border: none;
-    outline: none;
     padding: 0;
     font-size: 26px;
     color: var(--text-main);
     cursor: pointer;
-    transition: 0.2s;
+    transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
     margin-left: 20px;
     display: flex;
     align-items: center;
@@ -341,6 +480,7 @@ header nav.menu-desktop ul li {
     width: 45px;
     height: 45px;
     border-radius: 50%;
+    flex-shrink: 0;
 }
 
 .mrs-tema i {
@@ -348,17 +488,18 @@ header nav.menu-desktop ul li {
     display: flex;
 }
 
-.mrs-tema:hover {
-    color: var(--accent);
-    transform: scale(1.1);
-    box-shadow: none !important;
-    background-color: var(--input-bg);
+@media (hover: hover) {
+    .mrs-tema:hover {
+        color: var(--accent);
+        transform: scale(1.1);
+        background-color: var(--input-bg);
+    }
 }
 
 /* ==========================================
-   5. SEÇÕES DO SITE (MAIN)
+   6. SEÇÕES DO SITE (MAIN)
 ========================================== */
-/* --- 5.1 TOPO DO SITE --- */
+/* --- 6.1 TOPO DO SITE --- */
 section.topo-do-site {
     padding: 40px 4%;
 }
@@ -372,7 +513,7 @@ section.topo-do-site .flex {
 .topo-do-site h1 {
     color: var(--text-main);
     font-size: 42px;
-    line-height: 40px;
+    line-height: 1.15;
 }
 
 .topo-do-site .txt-topo-do-site h1 span {
@@ -384,8 +525,20 @@ section.topo-do-site .flex {
     margin: 15px 0;
 }
 
-.topo-do-site .txt-topo-do-site p:first-of-type {
-    margin-top: 25px;
+/* Localização no hero */
+.topo-do-site .txt-topo-do-site .hero-location {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 12px 0 0 0;
+    letter-spacing: 0.5px;
+}
+
+.hero-location i {
+    font-size: 16px;
 }
 
 /* Hero CTA + Social links container */
@@ -405,30 +558,67 @@ section.topo-do-site .flex {
     width: 48px;
     height: 48px;
     font-size: 18px;
+    margin: 0;
 }
 
-/* Localização no hero */
-.hero-location {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--accent) !important;
-    margin: 12px 0 0 0 !important;
-    letter-spacing: 0.5px;
+/* Card de código Java POO flutuante no Hero */
+.topo-do-site .img-topo-do-site {
+    max-width: 100%;
 }
 
-.hero-location i {
-    font-size: 16px;
-}
-
-/* Animação contínua da imagem principal */
-.topo-do-site .img-topo-do-site img {
+.hero-code-card {
     position: relative;
-    animation: flutuar 2s ease-in-out infinite alternate;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px var(--shadow);
+    animation: flutuar 2.5s ease-in-out infinite alternate;
     will-change: transform;
-    /* Promove para a GPU, salvando CPU */
+    max-width: 100%;
+}
+
+.code-window-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 18px;
+    background-color: var(--input-idle-bg);
+    border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+}
+
+.window-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.dot-close {
+    background-color: #EF4444;
+}
+
+.dot-min {
+    background-color: #F59E0B;
+}
+
+.dot-max {
+    background-color: #10B981;
+}
+
+.window-filename {
+    margin-left: 8px;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.hero-code-body {
+    padding: 26px 32px;
+    text-align: center;
+}
+
+.logo-code-hero {
+    font-size: clamp(16px, 2.2vw, 24px);
 }
 
 @keyframes flutuar {
@@ -441,26 +631,22 @@ section.topo-do-site .flex {
     }
 }
 
-/* --- 5.2 ESPECIALIDADES --- */
+/* --- 6.2 ESPECIALIDADES --- */
 section.especialidades {
     padding: 40px 4%;
 }
 
 section.especialidades .flex {
     gap: 60px;
-}
-
-.especialidades .especialidades-box {
-    color: var(--text-main);
-    padding: 40px;
-    border-radius: 24px;
     margin-top: 45px;
 }
 
-.especialidades .especialidades-box:hover {
-    transform: translateY(-10px) scale(1.02);
-    box-shadow: 0 20px 40px var(--shadow);
-    border-color: var(--accent);
+.especialidades .especialidades-box {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-main);
+    padding: 40px;
+    border-radius: 24px;
 }
 
 .especialidades .especialidades-box i {
@@ -473,7 +659,7 @@ section.especialidades .flex {
     margin: 15px 0;
 }
 
-/* --- 5.2.1 TECH STACK BADGES --- */
+/* --- 6.2.1 TECH STACK BADGES --- */
 .tech-stack {
     display: flex;
     flex-wrap: wrap;
@@ -497,7 +683,10 @@ section.especialidades .flex {
     -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(128, 128, 128, 0.12);
     border-radius: 30px;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     cursor: default;
 }
 
@@ -519,7 +708,7 @@ section.especialidades .flex {
     }
 }
 
-/* --- 5.4 EXPERIÊNCIA PROFISSIONAL (TIMELINE) --- */
+/* --- 6.3 EXPERIÊNCIA PROFISSIONAL (TIMELINE) --- */
 section.experiencia {
     padding: 80px 4%;
 }
@@ -572,8 +761,15 @@ section.experiencia {
 }
 
 @keyframes pulse-marker {
-    0%, 100% { box-shadow: 0 0 0 3px var(--accent); }
-    50% { box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.25); }
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 3px var(--accent);
+    }
+
+    50% {
+        box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.25);
+    }
 }
 
 /* Card de conteúdo */
@@ -593,6 +789,7 @@ section.experiencia {
 .timeline-header {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 8px;
 }
@@ -634,6 +831,7 @@ section.experiencia {
 .timeline-company i {
     color: var(--accent);
     font-size: 14px;
+    flex-shrink: 0;
 }
 
 .timeline-duties {
@@ -662,43 +860,22 @@ section.experiencia {
     opacity: 0.6;
 }
 
-/* Estilo dos botões de redes sociais */
-.mrs-social .mrs-btn-social {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background-color: var(--accent);
-    color: #ffffff;
-    font-size: 22px;
-    cursor: pointer;
-    margin: 0 5px;
-    transition: .2s;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-}
-
-@media (hover: hover) {
-    .mrs-social .mrs-btn-social:hover {
-        box-shadow: 0px 0px 15px var(--accent);
-        transform: scale(1.05);
-    }
-}
-
-/* --- 5.4 PORTFÓLIO --- */
-section.portfolio {
+/* --- 6.4 & 6.5 PORTFÓLIO E CERTIFICADOS (CARROSSÉIS DRY) --- */
+section.portfolio,
+section.certificados {
     padding: 80px 4%;
-    box-shadow: 0 0 40px 10px var(--shadow);
     overflow: hidden;
     max-width: 100%;
 }
 
-section.portfolio .flex {
-    display: flex;
+section.portfolio {
+    box-shadow: 0 0 40px 10px var(--shadow);
+}
+
+section.portfolio .flex,
+section.certificados .flex {
     cursor: grab;
     flex-wrap: nowrap;
-    gap: 40px;
     justify-content: flex-start;
     margin: 40px auto 0 auto;
     overflow-x: auto;
@@ -709,13 +886,24 @@ section.portfolio .flex {
     /* Firefox */
 }
 
-section.portfolio .flex::-webkit-scrollbar {
+section.portfolio .flex {
+    gap: 40px;
+}
+
+section.certificados .flex {
+    gap: 30px;
+}
+
+section.portfolio .flex::-webkit-scrollbar,
+section.certificados .flex::-webkit-scrollbar {
     display: none;
     /* Chrome, Safari, Edge */
 }
 
-/* Cartões do Portfólio */
-.portfolio-card {
+/* Cartões do Portfólio e Certificados */
+.portfolio-card,
+.certificado-card {
+    display: block;
     width: 360px;
     flex: 0 0 auto;
     border-radius: 24px;
@@ -726,31 +914,39 @@ section.portfolio .flex::-webkit-scrollbar {
 }
 
 @media (hover: hover) {
-    .portfolio-card:hover {
+
+    .especialidades .especialidades-box:hover,
+    .portfolio-card:hover,
+    .certificado-card:hover {
         transform: translateY(-10px) scale(1.02);
         box-shadow: 0 20px 40px var(--shadow);
         border-color: var(--accent);
     }
+
+    .portfolio-card:hover .port-img-container img,
+    .certificado-card:hover .cert-img-container img {
+        transform: scale(1.1);
+    }
 }
 
-.port-img-container {
+.port-img-container,
+.cert-img-container {
     width: 100%;
     height: 200px;
     overflow: hidden;
+    background-color: var(--input-idle-bg);
 }
 
-.port-img-container img {
+.port-img-container img,
+.cert-img-container img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform 0.5s ease;
 }
 
-.portfolio-card:hover .port-img-container img {
-    transform: scale(1.1);
-}
-
-.port-info {
+.port-info,
+.cert-info {
     padding: 25px;
     text-align: center;
 }
@@ -762,98 +958,25 @@ section.portfolio .flex::-webkit-scrollbar {
     color: var(--text-main);
 }
 
-.port-desc {
-    font-size: 13px !important;
-    color: var(--text-muted) !important;
-    margin-bottom: 8px;
-    line-height: 1.5;
-}
-
-.port-info p {
-    font-size: 14px;
-    color: var(--text-muted);
-}
-
-/* --- 5.5 CERTIFICADOS --- */
-section.certificados {
-    padding: 80px 4%;
-    overflow: hidden;
-    max-width: 100%;
-}
-
-section.certificados .flex {
-    display: flex;
-    cursor: grab;
-    flex-wrap: nowrap;
-    gap: 30px;
-    justify-content: flex-start;
-    margin: 40px auto 0 auto;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    width: 100%;
-    padding: 20px 20px 40px 20px;
-    scrollbar-width: none;
-    /* Firefox */
-}
-
-section.certificados .flex::-webkit-scrollbar {
-    display: none;
-    /* Chrome, Safari, Edge */
-}
-
-.certificado-card {
-    display: block;
-    border-radius: 24px;
-    width: 360px;
-    flex: 0 0 auto;
-    overflow: hidden;
-    text-decoration: none;
-    color: var(--text-main);
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .certificado-card:hover {
-        transform: translateY(-10px) scale(1.02);
-        box-shadow: 0 20px 40px var(--shadow);
-        border-color: var(--accent);
-    }
-}
-
-.cert-img-container {
-    width: 100%;
-    height: 200px;
-    overflow: hidden;
-}
-
-.cert-img-container img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.5s ease;
-}
-
-.certificado-card:hover .cert-img-container img {
-    transform: scale(1.1);
-}
-
-.cert-info {
-    padding: 25px;
-    text-align: center;
-}
-
 .cert-info h3 {
     font-size: 18px;
     margin-bottom: 5px;
     color: var(--text-main);
 }
 
+.port-info p,
 .cert-info p {
     font-size: 14px;
     color: var(--text-muted);
 }
 
-/* --- 5.5.1 INDICADOR DE SCROLL --- */
+.port-info .port-desc {
+    font-size: 13px;
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+/* --- 6.5.1 INDICADOR DE SCROLL --- */
 .scroll-indicator-container {
     width: 100%;
     max-width: 400px;
@@ -862,10 +985,9 @@ section.certificados .flex::-webkit-scrollbar {
     margin: 15px auto 0 auto;
     position: relative;
     cursor: pointer;
-    /* Remove background, overflow e borders daqui para não ser visível */
 }
 
-/* Fundo da barra (a linha estática) */
+/* Fundo da barra (linha estática) */
 .scroll-indicator-container::before {
     content: "";
     position: absolute;
@@ -874,13 +996,12 @@ section.certificados .flex::-webkit-scrollbar {
     right: 0;
     height: 4px;
     margin-top: -2px;
-    /* Centraliza no Y */
     background-color: var(--glass-bg);
     border: 1px solid rgba(128, 128, 128, 0.2);
     border-radius: 4px;
 }
 
-/* Barra colorida progressiva estática */
+/* Barra colorida progressiva */
 .scroll-indicator-bar {
     position: absolute;
     top: 50%;
@@ -894,7 +1015,7 @@ section.certificados .flex::-webkit-scrollbar {
     z-index: 1;
 }
 
-/* Lupa/Onda localizada (Thumb invisível que acompanha o mouse e ganha vida) */
+/* Lupa/Onda localizada que acompanha o mouse */
 .scroll-indicator-container::after {
     content: "";
     position: absolute;
@@ -904,43 +1025,37 @@ section.certificados .flex::-webkit-scrollbar {
     height: 8px;
     margin-top: -4px;
     margin-left: -10px;
-    /* centraliza a bolha no mouse */
     background-color: var(--accent);
     border-radius: 10px;
     box-shadow: 0 0 15px var(--accent);
     opacity: 0;
     pointer-events: none;
-    /* Mouse ignora e foca no container */
     z-index: 2;
     transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     transform-origin: center;
 }
 
-/* Aparece ao passar o mouse */
 .scroll-indicator-container:hover::after {
     opacity: 0.6;
 }
 
-/* Fica mais forte e grossa ao clicar e arrastar */
 .scroll-indicator-container.is-scrubbing::after {
     opacity: 1;
     transform: scaleY(1.8) scaleX(1.5);
 }
 
-/* --- 5.6 FORMULÁRIO DE CONTATO --- */
+/* --- 6.6 FORMULÁRIO DE CONTATO --- */
 section.formulario {
     padding: 80px 4%;
 }
 
 form {
     max-width: 650px;
-    /* Aumentamos de 500px para 650px */
     margin: 40px auto 0 auto;
     display: flex;
     justify-content: center;
     flex-direction: column;
     gap: 15px;
-    margin-top: 40px;
 }
 
 form input,
@@ -948,6 +1063,7 @@ form textarea {
     width: 100%;
     background-color: var(--input-idle-bg);
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 1px solid var(--input-border);
     border-left: 3px solid var(--input-border);
     outline: 0;
@@ -955,19 +1071,24 @@ form textarea {
     border-radius: 15px;
     color: var(--text-main);
     font-size: 18px;
-    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: border-color 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+        background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-form input:hover,
-form textarea:hover {
-    border-color: rgba(99, 102, 241, 0.35);
-    background-color: rgba(99, 102, 241, 0.07);
-}
+@media (hover: hover) {
 
-[data-theme="dark"] form input:hover,
-[data-theme="dark"] form textarea:hover {
-    border-color: rgba(129, 140, 248, 0.3);
-    background-color: rgba(129, 140, 248, 0.1);
+    form input:hover,
+    form textarea:hover {
+        border-color: rgba(99, 102, 241, 0.35);
+        background-color: rgba(99, 102, 241, 0.07);
+    }
+
+    [data-theme="dark"] form input:hover,
+    [data-theme="dark"] form textarea:hover {
+        border-color: rgba(129, 140, 248, 0.3);
+        background-color: rgba(129, 140, 248, 0.1);
+    }
 }
 
 form input:focus,
@@ -1014,11 +1135,12 @@ form .mrs-enviar input {
     color: #ffffff;
     font-weight: 700;
     cursor: pointer;
-    transition: 0.2s;
+    border-left-width: 1px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
 /* ==========================================
-   6. RODAPÉ (FOOTER)
+   7. RODAPÉ (FOOTER)
 ========================================== */
 footer {
     padding: 40px 4%;
@@ -1027,6 +1149,7 @@ footer {
 
 footer .flex {
     justify-content: space-between;
+    align-items: center;
 }
 
 footer .line-footer {
@@ -1040,10 +1163,11 @@ footer .line-footer {
 footer .line-footer p i,
 footer .line-footer p a {
     color: var(--accent);
+    overflow-wrap: anywhere;
 }
 
 /* ==========================================
-  7. FEEDBACK DO FORMULÁRIO
+   8. FEEDBACK DO FORMULÁRIO E ESTADOS JS
 ========================================== */
 .msg-retorno {
     margin-top: 20px;
@@ -1053,12 +1177,10 @@ footer .line-footer p a {
     font-size: 16px;
     font-weight: 600;
     display: none;
-    /* Escondido por padrão */
     opacity: 0;
     transition: opacity 0.5s ease;
 }
 
-/* Classe ativada via JS para Sucesso */
 .msg-sucesso {
     display: block;
     opacity: 1;
@@ -1067,7 +1189,6 @@ footer .line-footer p a {
     border: 1px solid #22c55e;
 }
 
-/* Classe ativada via JS para Erro */
 .msg-erro {
     display: block;
     opacity: 1;
@@ -1076,7 +1197,6 @@ footer .line-footer p a {
     border: 1px solid #ef4444;
 }
 
-/* Classe ativada via JS para rolagem arrastando com o mouse */
 .is-dragging {
     cursor: grabbing !important;
     user-select: none;
@@ -1084,8 +1204,25 @@ footer .line-footer p a {
 }
 
 /* ==========================================
-   8. RESPONSIVIDADE (Telas Menores)
+   9. RESPONSIVIDADE
 ========================================== */
+/* Ajuste intermediário: evita quebra do menu desktop em duas linhas (1021px–1320px) */
+@media screen and (max-width: 1320px) {
+    header nav.menu-desktop ul li {
+        padding: 0 11px;
+    }
+
+    header .logo,
+    header .logo-code {
+        font-size: 15.5px;
+    }
+
+    header .mrs-contato a {
+        padding: 10px 28px;
+    }
+}
+
+/* Tablets e Smartphones */
 @media screen and (max-width: 1020px) {
 
     /* Empilha os elementos verticalmente */
@@ -1095,7 +1232,7 @@ footer .line-footer p a {
 
     h2.titulo {
         font-size: 34px;
-        line-height: 30px;
+        line-height: 1.2;
     }
 
     /* Inverte a ordem: imagem acima do texto no topo */
@@ -1141,14 +1278,28 @@ footer .line-footer p a {
         font-size: 30px;
     }
 
-    .topo-do-site .img-topo-do-site img {
-        width: 100%;
+    header .logo {
+        min-width: 0;
+    }
+
+    header .logo-code {
+        font-size: 15.5px;
+    }
+
+    .hero-code-body {
+        padding: 22px 24px;
     }
 
     section.especialidades,
     section.experiencia,
-    section.portfolio {
+    section.portfolio,
+    section.certificados,
+    section.formulario {
         padding: 40px 8%;
+    }
+
+    section.especialidades .flex {
+        gap: 30px;
     }
 
     /* Timeline mobile */
@@ -1189,20 +1340,16 @@ footer .line-footer p a {
         text-align: center;
     }
 
-    .portfolio-card,
-    .certificado-card {
-        width: 100%;
-        max-width: 360px;
-        margin: 0 auto;
-    }
-
-    section.portfolio .flex {
-        flex-direction: row;
-        gap: 60px;
-    }
-
+    /* Carrosséis permanecem horizontais com largura fluida segura */
+    section.portfolio .flex,
     section.certificados .flex {
         flex-direction: row;
+        gap: 24px;
+    }
+
+    .portfolio-card,
+    .certificado-card {
+        width: clamp(260px, 78vw, 360px);
     }
 
     footer .flex {
@@ -1212,5 +1359,71 @@ footer .line-footer p a {
 
     footer .line-footer {
         text-align: center;
+    }
+}
+
+/* Refinamento para telas muito estreitas (320px–480px) */
+@media screen and (max-width: 480px) {
+    header .logo-code,
+    footer .logo-code {
+        font-size: 12.5px;
+    }
+
+    .logo-code .code-arg {
+        padding: 1px 5px;
+        margin: 0 1px;
+    }
+
+    .mrs-tema {
+        margin-right: 10px;
+    }
+
+    .hero-code-body {
+        padding: 18px 16px;
+    }
+
+    .logo-code-hero {
+        font-size: 14.5px;
+    }
+
+    h2.titulo {
+        font-size: 28px;
+    }
+
+    .especialidades .especialidades-box {
+        padding: 28px 22px;
+    }
+
+    .especialidades .especialidades-box h3 {
+        font-size: 22px;
+    }
+
+    form input,
+    form textarea {
+        padding: 16px 14px;
+        font-size: 16px;
+    }
+}
+
+/* ==========================================
+   10. ACESSIBILIDADE DE MOVIMENTO (WCAG)
+========================================== */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .overflow-wrapper::before,
+    .overflow-wrapper::after,
+    .hero-code-card,
+    #header-code-arg::after,
+    .timeline-item:first-child .timeline-marker {
+        animation: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
     }
 }

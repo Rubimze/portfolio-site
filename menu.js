@@ -56,12 +56,114 @@ btnTema.addEventListener('click', () => {
 });
 
 // ==========================================
-// LÓGICA DO CABEÇALHO INTELIGENTE (SCROLL)
+// LÓGICA DO CABEÇALHO FIXO E ESTADO DINÂMICO DA LOGO (SCROLL)
 // ==========================================
-let ultimoScroll = 0; // Armazena a posição anterior para comparar se desceu ou subiu
 const header = document.querySelector('header');
+const headerLogo = document.getElementById('header-logo');
+const headerCodeArg = document.getElementById('header-code-arg');
+const prefereMovimentoReduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-// Fica escutando os eventos de rolagem da tela (Otimizado com rAF)
+// Mapeamento das seções para o argumento dinâmico de rubim.dev(...)
+const secoesConfig = [
+    { el: document.querySelector('.topo-do-site'), estado: 'inicio' },
+    { el: document.getElementById('especialidades'), estado: 'skills' },
+    { el: document.getElementById('experiencia'), estado: 'experiencia' },
+    { el: document.getElementById('portfolio'), estado: 'projetos' },
+    { el: document.getElementById('certificados'), estado: 'certificados' },
+    { el: document.getElementById('contato'), estado: 'contato' }
+].filter(item => item.el !== null);
+
+let secoesOffsets = [];
+let estadoLogoAtual = 'inicio';
+let typingInterval = null;
+let highlightTimeout = null;
+
+// Calcula offsets fora do evento de scroll para evitar forced reflows
+function atualizarOffsetsSecoes() {
+    secoesOffsets = secoesConfig.map(item => ({
+        estado: item.estado,
+        top: item.el.offsetTop
+    }));
+}
+
+// Anima a troca do argumento estilo digitação em IDE + destaque luminoso
+function animarTrocaEstadoLogo(novoEstado) {
+    if (typingInterval) {
+        clearInterval(typingInterval);
+        typingInterval = null;
+    }
+    if (highlightTimeout) {
+        clearTimeout(highlightTimeout);
+        highlightTimeout = null;
+    }
+
+    if (prefereMovimentoReduzido.matches) {
+        headerCodeArg.textContent = novoEstado;
+        headerCodeArg.classList.remove('is-updating');
+        return;
+    }
+
+    headerCodeArg.classList.add('is-updating');
+    let index = 1;
+    headerCodeArg.textContent = novoEstado.slice(0, index);
+
+    typingInterval = setInterval(() => {
+        index++;
+        headerCodeArg.textContent = novoEstado.slice(0, index);
+
+        if (index >= novoEstado.length) {
+            clearInterval(typingInterval);
+            typingInterval = null;
+
+            highlightTimeout = setTimeout(() => {
+                headerCodeArg.classList.remove('is-updating');
+                highlightTimeout = null;
+            }, 550);
+        }
+    }, 28);
+}
+
+function atualizarEstadoLogo(scrollAtual) {
+    if (!headerCodeArg || secoesOffsets.length === 0) return;
+
+    let novoEstado = 'inicio';
+    const fimDaPagina = (window.innerHeight + scrollAtual) >= (document.documentElement.scrollHeight - 40);
+
+    if (fimDaPagina) {
+        novoEstado = secoesOffsets[secoesOffsets.length - 1].estado;
+    } else if (scrollAtual > 40) {
+        const pontoLeitura = scrollAtual + Math.max(130, window.innerHeight * 0.35);
+        for (let i = 0; i < secoesOffsets.length; i++) {
+            if (secoesOffsets[i].top <= pontoLeitura) {
+                novoEstado = secoesOffsets[i].estado;
+            } else {
+                break;
+            }
+        }
+    }
+
+    if (novoEstado !== estadoLogoAtual) {
+        estadoLogoAtual = novoEstado;
+        if (headerLogo) {
+            headerLogo.setAttribute('aria-label', `rubim.dev(${novoEstado}); - Voltar ao início`);
+        }
+        animarTrocaEstadoLogo(novoEstado);
+    }
+}
+
+atualizarOffsetsSecoes();
+window.addEventListener('load', () => {
+    atualizarOffsetsSecoes();
+    atualizarEstadoLogo(window.scrollY);
+});
+
+if ('ResizeObserver' in window) {
+    new ResizeObserver(atualizarOffsetsSecoes).observe(document.body);
+} else {
+    window.addEventListener('resize', atualizarOffsetsSecoes);
+}
+
+// Escuta eventos de rolagem mantendo o cabeçalho sempre fixo e visível
 let isScrolling = false;
 window.addEventListener('scroll', () => {
     if (!isScrolling) {
@@ -74,18 +176,12 @@ window.addEventListener('scroll', () => {
                 header.classList.remove('header-com-sombra');
             }
 
-            if (scrollAtual > ultimoScroll && scrollAtual > 150) {
-                header.classList.add('header-escondido');
-            } else {
-                header.classList.remove('header-escondido');
-            }
-
-            ultimoScroll = scrollAtual;
+            atualizarEstadoLogo(scrollAtual);
             isScrolling = false;
         });
         isScrolling = true;
     }
-});
+}, { passive: true });
 
 // ==========================================
 // AUTO-SCROLL DOS CARROSSEIS (PORTFÓLIO E CERTIFICADOS)
