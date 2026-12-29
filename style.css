@@ -64,9 +64,8 @@
     font-family: "Poppins", sans-serif;
 }
 
-/* Deslizamento suave e compensação do header sticky */
+/* Compensação do header fixo para âncoras (rolagem suave controlada via JS sem delay de partida) */
 html {
-    scroll-behavior: smooth;
     scroll-padding-top: 100px;
     overscroll-behavior-x: none;
 }
@@ -87,7 +86,7 @@ body {
     isolation: isolate;
 }
 
-/* Background Blobs Orgânicos */
+/* Background Blobs Orgânicos (promovidos para textura GPU evitando re-blur no scroll) */
 .overflow-wrapper::before,
 .overflow-wrapper::after {
     content: "";
@@ -96,6 +95,8 @@ body {
     filter: blur(100px);
     z-index: -1;
     pointer-events: none;
+    will-change: transform;
+    transform: translateZ(0);
     animation: blob-float 15s infinite alternate ease-in-out;
 }
 
@@ -321,6 +322,7 @@ header {
     background-color: var(--glass-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    transform: translateZ(0);
     border-bottom: 1px solid rgba(128, 128, 128, 0.08);
     transition: box-shadow 0.3s ease-in-out;
 }
@@ -679,8 +681,6 @@ section.especialidades .flex {
     letter-spacing: 0.3px;
     color: var(--text-main);
     background: var(--glass-bg);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(128, 128, 128, 0.12);
     border-radius: 30px;
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
@@ -985,6 +985,9 @@ section.certificados .flex::-webkit-scrollbar {
     margin: 15px auto 0 auto;
     position: relative;
     cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 /* Fundo da barra (linha estática) */
@@ -1001,7 +1004,7 @@ section.certificados .flex::-webkit-scrollbar {
     border-radius: 4px;
 }
 
-/* Barra colorida progressiva */
+/* Barra colorida progressiva (travada nos limites 0%–100% do trilho) */
 .scroll-indicator-bar {
     position: absolute;
     top: 50%;
@@ -1009,18 +1012,20 @@ section.certificados .flex::-webkit-scrollbar {
     height: 4px;
     margin-top: -2px;
     width: 0%;
+    max-width: 100%;
     background-color: var(--accent);
     border-radius: 4px;
     box-shadow: 0 0 5px var(--accent);
     z-index: 1;
+    pointer-events: none;
 }
 
-/* Lupa/Onda localizada que acompanha o mouse */
+/* Lupa/Onda localizada que acompanha o cursor dentro dos limites do trilho */
 .scroll-indicator-container::after {
     content: "";
     position: absolute;
     top: 50%;
-    left: var(--mouse-x, 0px);
+    left: var(--mouse-x, 10px);
     width: 20px;
     height: 8px;
     margin-top: -4px;
@@ -1041,7 +1046,7 @@ section.certificados .flex::-webkit-scrollbar {
 
 .scroll-indicator-container.is-scrubbing::after {
     opacity: 1;
-    transform: scaleY(1.8) scaleX(1.5);
+    transform: scaleY(1.8) scaleX(1.3);
 }
 
 /* --- 6.6 FORMULÁRIO DE CONTATO --- */

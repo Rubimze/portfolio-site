@@ -56,7 +56,7 @@ btnTema.addEventListener('click', () => {
 });
 
 // ==========================================
-// LÓGICA DO CABEÇALHO FIXO E ESTADO DINÂMICO DA LOGO (SCROLL)
+// LÓGICA DO CABEÇALHO FIXO, NAVEGAÇÃO INSTANTÂNEA E ESTADO DINÂMICO DA LOGO
 // ==========================================
 const header = document.querySelector('header');
 const headerLogo = document.getElementById('header-logo');
@@ -65,18 +65,22 @@ const prefereMovimentoReduzido = window.matchMedia('(prefers-reduced-motion: red
 
 // Mapeamento das seções para o argumento dinâmico de rubim.dev(...)
 const secoesConfig = [
-    { el: document.querySelector('.topo-do-site'), estado: 'inicio' },
-    { el: document.getElementById('especialidades'), estado: 'skills' },
-    { el: document.getElementById('experiencia'), estado: 'experiencia' },
-    { el: document.getElementById('portfolio'), estado: 'projetos' },
-    { el: document.getElementById('certificados'), estado: 'certificados' },
-    { el: document.getElementById('contato'), estado: 'contato' }
+    { hash: '#topo', el: document.querySelector('.topo-do-site'), estado: 'inicio' },
+    { hash: '#especialidades', el: document.getElementById('especialidades'), estado: 'skills' },
+    { hash: '#experiencia', el: document.getElementById('experiencia'), estado: 'experiencia' },
+    { hash: '#portfolio', el: document.getElementById('portfolio'), estado: 'projetos' },
+    { hash: '#certificados', el: document.getElementById('certificados'), estado: 'certificados' },
+    { hash: '#contato', el: document.getElementById('contato'), estado: 'contato' }
 ].filter(item => item.el !== null);
+
+const mapaHashParaEstado = new Map(secoesConfig.map(item => [item.hash, item.estado]));
 
 let secoesOffsets = [];
 let estadoLogoAtual = 'inicio';
 let typingInterval = null;
 let highlightTimeout = null;
+let navegacaoProgramaticaAtiva = false;
+let scrollAnimId = null;
 
 // Calcula offsets fora do evento de scroll para evitar forced reflows
 function atualizarOffsetsSecoes() {
@@ -88,6 +92,8 @@ function atualizarOffsetsSecoes() {
 
 // Anima a troca do argumento estilo digitação em IDE + destaque luminoso
 function animarTrocaEstadoLogo(novoEstado) {
+    if (!headerCodeArg) return;
+
     if (typingInterval) {
         clearInterval(typingInterval);
         typingInterval = null;
@@ -123,8 +129,17 @@ function animarTrocaEstadoLogo(novoEstado) {
     }, 28);
 }
 
+function definirEstadoLogo(novoEstado) {
+    if (!novoEstado || novoEstado === estadoLogoAtual) return;
+    estadoLogoAtual = novoEstado;
+    if (headerLogo) {
+        headerLogo.setAttribute('aria-label', `rubim.dev(${novoEstado}); - Voltar ao início`);
+    }
+    animarTrocaEstadoLogo(novoEstado);
+}
+
 function atualizarEstadoLogo(scrollAtual) {
-    if (!headerCodeArg || secoesOffsets.length === 0) return;
+    if (!headerCodeArg || secoesOffsets.length === 0 || navegacaoProgramaticaAtiva) return;
 
     let novoEstado = 'inicio';
     const fimDaPagina = (window.innerHeight + scrollAtual) >= (document.documentElement.scrollHeight - 40);
@@ -142,19 +157,120 @@ function atualizarEstadoLogo(scrollAtual) {
         }
     }
 
-    if (novoEstado !== estadoLogoAtual) {
-        estadoLogoAtual = novoEstado;
-        if (headerLogo) {
-            headerLogo.setAttribute('aria-label', `rubim.dev(${novoEstado}); - Voltar ao início`);
-        }
-        animarTrocaEstadoLogo(novoEstado);
-    }
+    definirEstadoLogo(novoEstado);
 }
+
+// Cancelamento imediato caso o usuário assuma o controle manual durante o voo do scroll
+function cancelarRolagemProgramatica() {
+    if (scrollAnimId !== null) {
+        cancelAnimationFrame(scrollAnimId);
+        scrollAnimId = null;
+    }
+    navegacaoProgramaticaAtiva = false;
+}
+
+window.addEventListener('wheel', cancelarRolagemProgramatica, { passive: true });
+window.addEventListener('touchstart', cancelarRolagemProgramatica, { passive: true });
+window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+        cancelarRolagemProgramatica();
+    }
+});
+
+// Rolagem suave com curva Ease-Out Cubic (partida imediata no frame 1, zero congelamento)
+function rolarSuavePara(targetY) {
+    cancelarRolagemProgramatica();
+
+    const startY = window.scrollY;
+    const distancia = targetY - startY;
+
+    if (Math.abs(distancia) < 2 || prefereMovimentoReduzido.matches) {
+        window.scrollTo(0, targetY);
+        atualizarEstadoLogo(targetY);
+        return;
+    }
+
+    navegacaoProgramaticaAtiva = true;
+    const duracao = Math.max(300, Math.min(580, Math.abs(distancia) * 0.32));
+    const startTime = performance.now();
+
+    function passoScroll(timestamp) {
+        const decorrido = Math.max(0, timestamp - startTime);
+        const progresso = Math.min(1, decorrido / duracao);
+        // Ease-Out Cubic: velocidade máxima logo no clique e frenagem suave no destino
+        const eased = 1 - Math.pow(1 - progresso, 3);
+
+        window.scrollTo(0, startY + distancia * eased);
+
+        if (progresso < 1) {
+            scrollAnimId = requestAnimationFrame(passoScroll);
+        } else {
+            scrollAnimId = null;
+            navegacaoProgramaticaAtiva = false;
+            atualizarOffsetsSecoes();
+        }
+    }
+
+    scrollAnimId = requestAnimationFrame(passoScroll);
+}
+
+// Intercepta links de navegação interna para resposta instantânea e sem conflito com carrosséis
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+        if (e.defaultPrevented || link.classList.contains('portfolio-card')) return;
+
+        const hash = link.getAttribute('href');
+        if (!hash || hash === '#') return;
+
+        const destino = hash === '#topo' ? document.body : document.querySelector(hash);
+        if (!destino) return;
+
+        e.preventDefault();
+
+        const headerOffset = 100;
+        const maxPageScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const rawTargetY = hash === '#topo'
+            ? 0
+            : window.scrollY + destino.getBoundingClientRect().top - headerOffset;
+        const targetY = Math.max(0, Math.min(maxPageScroll, rawTargetY));
+
+        // Atualiza imediatamente a logo para a seção clicada sem piscar seções intermediárias
+        const estadoAlvo = mapaHashParaEstado.get(hash);
+        if (estadoAlvo) {
+            definirEstadoLogo(estadoAlvo);
+        }
+
+        if (history.pushState && window.location.hash !== hash) {
+            history.pushState(null, '', hash);
+        }
+
+        rolarSuavePara(targetY);
+    });
+});
 
 atualizarOffsetsSecoes();
 window.addEventListener('load', () => {
     atualizarOffsetsSecoes();
     atualizarEstadoLogo(window.scrollY);
+
+    // Pré-decodifica imagens lazy em segundo plano no tempo ocioso para evitar engasgos no primeiro scroll
+    const preDecodificarImagens = () => {
+        const imagensLazy = Array.from(document.querySelectorAll('img[loading="lazy"]'));
+        imagensLazy.forEach((img, idx) => {
+            setTimeout(() => {
+                img.loading = 'eager';
+                if (typeof img.decode === 'function') {
+                    img.decode().catch(() => {});
+                }
+            }, idx * 120);
+        });
+    };
+
+    if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(preDecodificarImagens, { timeout: 2000 });
+    } else {
+        setTimeout(preDecodificarImagens, 1200);
+    }
 });
 
 if ('ResizeObserver' in window) {
@@ -189,65 +305,154 @@ window.addEventListener('scroll', () => {
 function initCarrossel(selectorContainer, selectorBarra) {
     const container = document.querySelector(selectorContainer);
     const scrollBar = document.getElementById(selectorBarra);
-    
+    const scrollContainer = scrollBar ? scrollBar.parentElement : null;
+
     if (!container) return;
 
-    let scrollSpeed = 0.5;
+    const maxScrollSpeed = 0.5;
+    const resumeDelayMs = 600;
+    const touchResumeDelayMs = 900;
+    const accelDurationMs = 1500;
+
     let isScrollingRight = true;
     let isPaused = false;
+    let isHoveringContainer = false;
+    let isHoveringBar = false;
+    let isDraggingContainer = false;
+    let isDraggingBar = false;
     let currentScroll = 0;
-    
-    // Acessibilidade e Pausa no Hover/Touch
-    const pausar = () => isPaused = true;
-    const retomar = () => {
-        isPaused = false;
-        currentScroll = container.scrollLeft;
+    let maxScroll = 0;
+    let resumeDelayTimeout = null;
+    let accelStartTime = null;
+    let lastFrameTime = null;
+
+    let isVisibleInViewport = true;
+    let isAutoScrollTick = false;
+    let rafId = null;
+
+    // Clamping estrito entre mínimo e máximo
+    const clamp = (valor, min, max) => Math.max(min, Math.min(max, valor));
+
+    // Curva Smoothstep (aceleração suave partindo do repouso até a velocidade máxima)
+    const easeInOutSmooth = (t) => t * t * (3 - 2 * t);
+
+    // Sincroniza a largura da barra sempre travada no intervalo [0%, 100%]
+    function syncBarra(posicaoScroll = container.scrollLeft) {
+        if (!scrollBar) return;
+        if (maxScroll <= 0) {
+            scrollBar.style.width = '0%';
+            return;
+        }
+        const percentage = clamp((posicaoScroll / maxScroll) * 100, 0, 100);
+        scrollBar.style.width = `${percentage}%`;
+    }
+
+    // Recalcula limites reais do trilho e ajusta visibilidade da barra
+    function atualizarLimites() {
+        maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+        currentScroll = clamp(container.scrollLeft, 0, maxScroll);
+
+        if (scrollContainer) {
+            scrollContainer.style.display = maxScroll <= 0 ? 'none' : 'block';
+        }
+        syncBarra(currentScroll);
+    }
+
+    // Congela imediatamente o movimento e zera a curva de aceleração
+    const pausar = () => {
+        if (resumeDelayTimeout) {
+            clearTimeout(resumeDelayTimeout);
+            resumeDelayTimeout = null;
+        }
+        isPaused = true;
+        accelStartTime = null;
+        lastFrameTime = null;
     };
 
-    container.addEventListener('mouseenter', pausar);
-    container.addEventListener('mouseleave', retomar);
-    container.addEventListener('touchstart', pausar);
-    container.addEventListener('touchend', () => setTimeout(retomar, 1000));
-    
+    // Agenda a retomada com delay antes de iniciar a rampa de aceleração
+    const agendarRetomada = (delay = resumeDelayMs) => {
+        if (resumeDelayTimeout) {
+            clearTimeout(resumeDelayTimeout);
+            resumeDelayTimeout = null;
+        }
+        if (isDraggingBar || isDraggingContainer || isHoveringBar || isHoveringContainer) return;
+
+        isPaused = true;
+        accelStartTime = null;
+        lastFrameTime = null;
+
+        resumeDelayTimeout = setTimeout(() => {
+            resumeDelayTimeout = null;
+            if (isDraggingBar || isDraggingContainer || isHoveringBar || isHoveringContainer) return;
+            atualizarLimites();
+            accelStartTime = null;
+            lastFrameTime = null;
+            isPaused = false;
+        }, delay);
+    };
+
+    container.addEventListener('mouseenter', () => {
+        isHoveringContainer = true;
+        pausar();
+    });
+
+    container.addEventListener('mouseleave', () => {
+        isHoveringContainer = false;
+        agendarRetomada(resumeDelayMs);
+    });
+
+    container.addEventListener('touchstart', pausar, { passive: true });
+    container.addEventListener('touchend', () => {
+        agendarRetomada(touchResumeDelayMs);
+    }, { passive: true });
+
     // Acessibilidade (A11y): Pausa ao navegar com teclado (Tab)
     container.addEventListener('focusin', pausar);
-    container.addEventListener('focusout', retomar);
+    container.addEventListener('focusout', () => agendarRetomada(resumeDelayMs));
 
-    // Drag-to-Scroll (Mouse)
-    let isDown = false;
-    let startX;
-    let scrollLeftStart;
+    // Drag-to-Scroll nos cards (Mouse)
+    let startX = 0;
+    let scrollLeftStart = 0;
     let dragged = false;
 
     container.addEventListener('mousedown', (e) => {
-        isDown = true;
+        pausar();
+        atualizarLimites();
+        isDraggingContainer = true;
         dragged = false;
         container.classList.add('is-dragging');
         startX = e.pageX - container.offsetLeft;
         scrollLeftStart = container.scrollLeft;
     });
 
-    container.addEventListener('mouseup', () => {
-        isDown = false;
+    const encerrarDragContainer = () => {
+        if (!isDraggingContainer) return;
+        isDraggingContainer = false;
         container.classList.remove('is-dragging');
-    });
+        currentScroll = clamp(container.scrollLeft, 0, maxScroll);
+        if (!isHoveringContainer && !isHoveringBar) {
+            agendarRetomada(resumeDelayMs);
+        }
+    };
 
-    container.addEventListener('mouseleave', () => {
-        isDown = false;
-        container.classList.remove('is-dragging');
-    });
+    window.addEventListener('mouseup', encerrarDragContainer);
 
     container.addEventListener('mousemove', (e) => {
-        if (!isDown) return;
+        if (!isDraggingContainer) return;
         e.preventDefault();
         const x = e.pageX - container.offsetLeft;
         const walk = (x - startX) * 1.5;
         if (Math.abs(walk) > 5) dragged = true;
-        container.scrollLeft = scrollLeftStart - walk;
-        currentScroll = container.scrollLeft;
+
+        const targetScroll = clamp(scrollLeftStart - walk, 0, maxScroll);
+        container.scrollLeft = targetScroll;
+        currentScroll = targetScroll;
+
+        if (targetScroll >= maxScroll - 1) isScrollingRight = false;
+        else if (targetScroll <= 1) isScrollingRight = true;
     });
 
-    // Prevenir clique e arrasto nativo da imagem
+    // Prevenir clique acidental após arrasto e drag nativo da imagem
     container.querySelectorAll('a').forEach(link => {
         link.addEventListener('click', (e) => {
             if (dragged) e.preventDefault();
@@ -255,98 +460,201 @@ function initCarrossel(selectorContainer, selectorBarra) {
         link.addEventListener('dragstart', (e) => e.preventDefault());
     });
 
-    let maxScroll = container.scrollWidth - container.clientWidth;
-    window.addEventListener('resize', () => {
-        maxScroll = container.scrollWidth - container.clientWidth;
-    });
-
-    // Permite o scroll manual sincronizado com a barra
+    // Permite o scroll manual (trackpad/touch) sincronizado e travado nos limites sem forced reflow por frame
     container.addEventListener('scroll', () => {
-        if (isPaused) {
-            currentScroll = container.scrollLeft;
+        if (isAutoScrollTick) {
+            isAutoScrollTick = false;
+            return;
         }
-        if (scrollBar) {
-            if (maxScroll > 0) {
-                const percentage = (container.scrollLeft / maxScroll) * 100;
-                scrollBar.style.width = `${percentage}%`;
+
+        const clampedScroll = clamp(container.scrollLeft, 0, maxScroll);
+
+        if (isPaused || isDraggingContainer || isDraggingBar) {
+            currentScroll = clampedScroll;
+            if (clampedScroll >= maxScroll - 1) isScrollingRight = false;
+            else if (clampedScroll <= 1) isScrollingRight = true;
+            syncBarra(clampedScroll);
+
+            // Se ainda houver inércia de touch/trackpad após soltar, aguarda parar antes de acelerar
+            if (resumeDelayTimeout) {
+                agendarRetomada(resumeDelayMs);
             }
         }
-    });
+    }, { passive: true });
 
-    // Torna o container da barra de rolagem interativo (clicável, arrastável e com lupa)
-    const scrollContainer = scrollBar ? scrollBar.parentElement : null;
+    // Barra de rolagem interativa (Pointer Events com trava rigorosa nos limites)
     if (scrollContainer) {
-        scrollContainer.style.cursor = 'pointer';
-        let isDraggingBar = false;
-
-        const updateMouseX = (e) => {
+        const updateMouseX = (clientX) => {
             const rect = scrollContainer.getBoundingClientRect();
-            let mouseX = e.clientX - rect.left;
-            mouseX = Math.max(0, Math.min(rect.width, mouseX));
-            scrollContainer.style.setProperty('--mouse-x', `${mouseX}px`);
-            return mouseX / rect.width;
+            if (rect.width <= 0) return 0;
+
+            const clampedX = clamp(clientX - rect.left, 0, rect.width);
+            // Contém o raio visual da lupa (13px com scaleX(1.3)) dentro das extremidades da barra
+            const thumbMargin = Math.min(13, rect.width / 2);
+            const visualThumbX = clamp(clampedX, thumbMargin, rect.width - thumbMargin);
+            scrollContainer.style.setProperty('--mouse-x', `${visualThumbX}px`);
+
+            return clampedX / rect.width;
         };
 
-        const handleBarScroll = (e) => {
-            let percentage = updateMouseX(e);
-            const maxScrollLocal = container.scrollWidth - container.clientWidth;
-            container.scrollLeft = percentage * maxScrollLocal;
-            currentScroll = container.scrollLeft;
+        const handleBarScroll = (clientX) => {
+            maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+            const percentage = updateMouseX(clientX);
+            const novoScroll = clamp(percentage * maxScroll, 0, maxScroll);
+
+            container.scrollLeft = novoScroll;
+            currentScroll = novoScroll;
+            syncBarra(novoScroll);
+
+            if (novoScroll >= maxScroll - 1) isScrollingRight = false;
+            else if (novoScroll <= 1) isScrollingRight = true;
         };
 
-        scrollContainer.addEventListener('mousemove', (e) => {
-            if (!isDraggingBar) updateMouseX(e);
+        scrollContainer.addEventListener('mouseenter', () => {
+            isHoveringBar = true;
+            pausar();
         });
 
-        scrollContainer.addEventListener('mousedown', (e) => {
-            isDraggingBar = true;
-            isPaused = true;
-            scrollContainer.classList.add('is-scrubbing');
-            handleBarScroll(e);
+        scrollContainer.addEventListener('mouseleave', () => {
+            isHoveringBar = false;
+            if (!isDraggingBar) agendarRetomada(resumeDelayMs);
         });
 
-        window.addEventListener('mousemove', (e) => {
+        scrollContainer.addEventListener('pointermove', (e) => {
             if (isDraggingBar) {
                 e.preventDefault();
-                handleBarScroll(e);
+                handleBarScroll(e.clientX);
+            } else {
+                updateMouseX(e.clientX);
             }
         });
 
-        window.addEventListener('mouseup', () => {
-            if (isDraggingBar) {
-                isDraggingBar = false;
-                isPaused = false;
-                scrollContainer.classList.remove('is-scrubbing');
-            }
-        });
-    }
+        scrollContainer.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            e.preventDefault();
+            isDraggingBar = true;
+            pausar();
+            scrollContainer.classList.add('is-scrubbing');
 
-    function autoScroll() {
-        if (maxScroll <= 0) {
-            if (scrollBar && scrollBar.parentElement) scrollBar.parentElement.style.display = 'none';
-        } else {
-            if (scrollBar && scrollBar.parentElement) scrollBar.parentElement.style.display = 'block';
-            
-            if (!isPaused) {
-                if (isScrollingRight) {
-                    currentScroll += scrollSpeed;
-                    if (currentScroll >= maxScroll - 2) {
-                        isScrollingRight = false;
-                    }
-                } else {
-                    currentScroll -= scrollSpeed;
-                    if (currentScroll <= 0) {
-                        isScrollingRight = true;
-                    }
+            if (scrollContainer.setPointerCapture) {
+                try {
+                    scrollContainer.setPointerCapture(e.pointerId);
+                } catch (_) {
+                    // Ignora caso o ponteiro já tenha sido liberado
                 }
-                container.scrollLeft = currentScroll;
             }
-        }
-        requestAnimationFrame(autoScroll);
+            handleBarScroll(e.clientX);
+        });
+
+        const encerrarDragBarra = (e) => {
+            if (!isDraggingBar) return;
+            isDraggingBar = false;
+            scrollContainer.classList.remove('is-scrubbing');
+
+            if (e && e.pointerId !== undefined && scrollContainer.releasePointerCapture) {
+                try {
+                    if (scrollContainer.hasPointerCapture(e.pointerId)) {
+                        scrollContainer.releasePointerCapture(e.pointerId);
+                    }
+                } catch (_) {
+                    // Ignora caso a captura já tenha encerrado
+                }
+            }
+
+            if (!isHoveringBar && !isHoveringContainer) agendarRetomada(resumeDelayMs);
+        };
+
+        scrollContainer.addEventListener('pointerup', encerrarDragBarra);
+        scrollContainer.addEventListener('pointercancel', encerrarDragBarra);
+        scrollContainer.addEventListener('lostpointercapture', encerrarDragBarra);
+        window.addEventListener('blur', encerrarDragBarra);
     }
 
-    // Inicia a animação
-    requestAnimationFrame(autoScroll);
+    // Mantém maxScroll sempre atualizado em mudanças de layout, fontes ou imagens
+    atualizarLimites();
+    window.addEventListener('load', atualizarLimites);
+
+    if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(atualizarLimites);
+        ro.observe(container);
+        Array.from(container.children).forEach(card => ro.observe(card));
+    } else {
+        window.addEventListener('resize', atualizarLimites);
+    }
+
+    function autoScroll(timestamp) {
+        if (!isVisibleInViewport) {
+            rafId = null;
+            return;
+        }
+
+        if (!navegacaoProgramaticaAtiva && maxScroll > 0 && !isPaused && !isDraggingContainer && !isDraggingBar) {
+            if (accelStartTime === null) {
+                accelStartTime = timestamp;
+                lastFrameTime = timestamp;
+            }
+
+            const deltaMs = clamp(timestamp - (lastFrameTime || timestamp), 0, 50);
+            lastFrameTime = timestamp;
+            const dtFactor = deltaMs > 0 ? (deltaMs / 16.667) : 1;
+
+            // Rampa de aceleração progressiva até atingir maxScrollSpeed
+            const accelProgress = clamp((timestamp - accelStartTime) / accelDurationMs, 0, 1);
+            const currentSpeed = maxScrollSpeed * easeInOutSmooth(accelProgress);
+            const step = currentSpeed * dtFactor;
+
+            if (isScrollingRight) {
+                currentScroll += step;
+                if (currentScroll >= maxScroll) {
+                    currentScroll = maxScroll;
+                    isScrollingRight = false;
+                    accelStartTime = timestamp;
+                }
+            } else {
+                currentScroll -= step;
+                if (currentScroll <= 0) {
+                    currentScroll = 0;
+                    isScrollingRight = true;
+                    accelStartTime = timestamp;
+                }
+            }
+
+            isAutoScrollTick = true;
+            container.scrollLeft = currentScroll;
+            syncBarra(currentScroll);
+        } else {
+            lastFrameTime = timestamp;
+        }
+
+        rafId = requestAnimationFrame(autoScroll);
+    }
+
+    function iniciarLoopSeVisivel() {
+        if (rafId === null && isVisibleInViewport) {
+            accelStartTime = null;
+            lastFrameTime = null;
+            rafId = requestAnimationFrame(autoScroll);
+        }
+    }
+
+    // Pausa completamente o loop de rAF quando o carrossel está fora da tela (zero custo de CPU/DOM)
+    if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                isVisibleInViewport = entry.isIntersecting;
+                if (isVisibleInViewport) {
+                    atualizarLimites();
+                    iniciarLoopSeVisivel();
+                } else if (rafId !== null) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+            });
+        }, { rootMargin: '150px 0px' });
+        io.observe(container);
+    }
+
+    iniciarLoopSeVisivel();
 }
 
 // Inicializa os carrosseis
