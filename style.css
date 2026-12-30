@@ -34,6 +34,9 @@
     --blob-1: rgba(99, 102, 241, 0.15);
     --blob-2: rgba(236, 72, 153, 0.15);
     /* Pink vibrante para contraste no fundo */
+    --contato-1: rgba(99, 102, 241, 0.3);
+    --contato-2: rgba(236, 72, 153, 0.2);
+    /* Luzes da seção de contato */
 }
 
 /* Paleta de Cores Alternativa (Dark Mode) - Ativada via JS */
@@ -60,6 +63,8 @@
     --glass-bg: rgba(11, 15, 25, 0.6);
     --blob-1: rgba(129, 140, 248, 0.15);
     --blob-2: rgba(244, 114, 182, 0.15);
+    --contato-1: rgba(99, 102, 241, 0.34);
+    --contato-2: rgba(236, 72, 153, 0.16);
 }
 
 /* ==========================================
@@ -1194,8 +1199,14 @@ section.certificados .flex::-webkit-scrollbar {
 }
 
 /* --- 6.6 FORMULÁRIO DE CONTATO --- */
+/* As mesmas luzes do topo, mais intensas, separam o contato do rodapé */
 section.formulario {
     padding: 88px 4%;
+    border-top: 1px solid var(--line);
+    background:
+        radial-gradient(ellipse 65% 95% at 0% 0%, var(--contato-1), transparent),
+        radial-gradient(ellipse 65% 95% at 100% 100%, var(--contato-2), transparent),
+        var(--input-idle-bg);
 }
 
 form {
@@ -1218,7 +1229,7 @@ form input,
 form textarea {
     display: block;
     width: 100%;
-    background-color: var(--surface);
+    background-color: var(--bg-secondary);
     border: 1px solid var(--input-border);
     outline: 0;
     padding: 13px 16px;
@@ -1297,6 +1308,7 @@ footer .line-footer p a {
 .msg-erro,
 .msg-info {
     padding: 14px 16px;
+    background-color: var(--bg-secondary);
     border: 1px solid currentColor;
     border-radius: 12px;
 }
