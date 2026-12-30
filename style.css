@@ -1268,8 +1268,12 @@ footer .line-footer {
     padding: 20px 0;
 }
 
-.borda {
-    border-top: 1px solid var(--line);
+/* Redes sociais e e-mail formam um bloco só */
+.footer-contato {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 14px;
 }
 
 footer .line-footer p i,
@@ -1445,8 +1449,8 @@ footer .line-footer p a {
         gap: 20px;
     }
 
-    footer .line-footer {
-        text-align: center;
+    .footer-contato {
+        align-items: center;
     }
 }
 
