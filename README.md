@@ -54,8 +54,9 @@ O argumento de `rubim.dev(inicio);` é apagado e digitado de novo conforme a se�
 
 ### Formulário de contato
 - O botão fica bloqueado durante o envio, para evitar mensagens repetidas.
+- O servidor é acordado quando o visitante se aproxima do formulário, e o envio é repetido se ele ainda estiver iniciando.
 - Depois de 6 segundos, um aviso explica que o servidor está iniciando.
-- O envio é cancelado após 60 segundos com `AbortController`.
+- O envio é cancelado após 90 segundos com `AbortController`.
 - Em caso de erro, os campos são preservados e o e-mail de contato aparece como alternativa.
 
 ### Acessibilidade e desempenho
@@ -100,8 +101,11 @@ sequenceDiagram
 | Resposta | O que o visitante vê |
 | :--- | :--- |
 | `200` | Confirmação do envio; o formulário é limpo |
-| `4xx` ou `5xx` | Aviso de que a mensagem não foi enviada, com o e-mail de contato |
-| Sem resposta em 60 segundos | Orientação para enviar de novo ou escrever por e-mail |
+| `400` | O que corrigir, com o cursor no campo indicado |
+| `413` | Pedido para reduzir a mensagem |
+| `429` | Aviso de limite atingido, com o e-mail de contato |
+| Outros erros | Aviso de que a mensagem não foi enviada, com o e-mail de contato |
+| Sem resposta em 90 segundos | Orientação para enviar de novo ou escrever por e-mail |
 | Falha de conexão | Orientação para verificar a internet ou escrever por e-mail |
 
 As validações, os limites e os códigos de erro estão descritos no [README da API](https://github.com/Rubimze/portfolio-api#readme).
