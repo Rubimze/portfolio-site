@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
@@ -7,6 +7,15 @@
     <meta name="description"
         content="Portfólio de Matheus Rubim, Desenvolvedor Backend focado no ecossistema Java. Confira meus projetos e especialidades.">
     <title>Matheus Rubim | Desenvolvedor Backend Java</title>
+    <meta name="theme-color" content="#FAF9F6">
+    <link rel="canonical" href="https://rubimze.github.io/portfolio-site/">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:url" content="https://rubimze.github.io/portfolio-site/">
+    <meta property="og:title" content="Matheus Rubim | Desenvolvedor Backend Java">
+    <meta property="og:description"
+        content="APIs REST com Java e Spring Boot, bancos de dados e cloud. Veja projetos, experiência e certificados.">
     <script>
         // Evita flash de tela branca no dark mode (FOUC) na inicialização
         try {
@@ -21,7 +30,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Poppins:wght@300;400;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Poppins:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="style.css">
@@ -30,6 +39,8 @@
 </head>
 
 <body id="topo">
+    <a href="#conteudo" class="pular-conteudo">Pular para o conteúdo</a>
+
     <header>
         <div class="interface">
             <div class="logo">
@@ -55,17 +66,19 @@
                 <a href="#contato">Contato</a>
             </div>
 
-            <button type="button" id="mrs-tema" class="mrs-tema" aria-label="Alternar tema claro e escuro">
+            <button type="button" id="mrs-tema" class="mrs-tema" aria-label="Tema escuro"
+                aria-pressed="false">
                 <i class="bi bi-moon-fill" aria-hidden="true"></i>
             </button>
 
-            <button type="button" class="mrs-abrir-menu" id="mrs-menu" aria-label="Abrir menu">
+            <button type="button" class="mrs-abrir-menu" id="mrs-menu" aria-label="Abrir menu"
+                aria-expanded="false" aria-controls="menu-mobile">
                 <i class="bi bi-list" aria-hidden="true"></i>
             </button>
         </div>
     </header>
 
-    <div class="menu-mobile" id="menu-mobile">
+    <div class="menu-mobile" id="menu-mobile" inert>
         <button type="button" class="mrs-fechar" id="mrs-fechar" aria-label="Fechar menu">
             <i class="bi bi-x" aria-hidden="true"></i>
         </button>
@@ -85,12 +98,13 @@
     <div class="overlay-menu" id="overlay-menu"></div>
 
     <div class="overflow-wrapper">
-        <main>
+        <main id="conteudo">
             <section class="topo-do-site">
                 <div class="interface">
                     <div class="flex">
                         <div class="txt-topo-do-site">
                             <h1>Matheus Rubim<span>.</span></h1>
+                            <p class="hero-role">Desenvolvedor Backend Java</p>
                             <p class="hero-location"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Belo Horizonte, MG</p>
                             <p>Desenvolvedor Backend com <strong>+5 anos de experiência na área de TI</strong>,
                                 perfil proativo, boa comunicação e facilidade de aprendizado.
@@ -105,6 +119,10 @@
                                 <div class="mrs-contato">
                                     <a href="#contato">Entre em contato</a>
                                 </div>
+                                <a href="docs/Curriculo%20-%20Matheus%20Rubim%20de%20Sousa%20-%20DevJava.pdf"
+                                    download="Matheus_Rubim_Curriculo.pdf" class="mrs-secundario">
+                                    <i class="bi bi-download" aria-hidden="true"></i> Baixar currículo
+                                </a>
                                 <div class="mrs-social">
                                     <a href="https://www.linkedin.com/in/matheusrubim/" target="_blank"
                                         rel="noopener noreferrer" class="mrs-btn-social" aria-label="LinkedIn"
@@ -116,24 +134,26 @@
                                         title="Ver meus projetos no GitHub">
                                         <i class="bi bi-github" aria-hidden="true"></i>
                                     </a>
-                                    <a href="docs/Curriculo - Matheus Rubim de Sousa - DevJava.pdf"
-                                        download="Matheus_Rubim_Curriculo.pdf" class="mrs-btn-social"
-                                        aria-label="Baixar Currículo" title="Baixar meu Currículo">
-                                        <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
-                                    </a>
                                 </div>
                             </div>
                         </div>
 
                         <div class="img-topo-do-site">
                             <div class="hero-code-card glass-card" role="img"
-                                aria-label="Código Java POO: rubim.dev(trabalhando);">
+                                aria-label="Classe Java que resume o perfil: foco em backend Java, stack com Spring Boot, SQL e AWS, chamando rubim.dev(trabalhando);">
                                 <div class="code-window-bar" aria-hidden="true">
                                     <span class="window-dot dot-close"></span>
                                     <span class="window-dot dot-min"></span>
                                     <span class="window-dot dot-max"></span>
                                     <span class="window-filename">Rubim.java</span>
                                 </div>
+                                <pre class="hero-code" aria-hidden="true"><span class="ck">public class</span> <span class="ct">Rubim</span> <span class="ck">extends</span> <span class="ct">Desenvolvedor</span> {
+
+  <span class="ct">String</span> foco = <span class="cs">"Backend Java"</span>;
+  <span class="ct">String</span>[] stack = {
+    <span class="cs">"Spring Boot"</span>, <span class="cs">"SQL"</span>, <span class="cs">"AWS"</span>
+  };
+}</pre>
                                 <div class="hero-code-body" aria-hidden="true">
                                     <span class="logo-code logo-code-hero"><span class="code-obj">rubim</span><span
                                             class="code-dot">.</span><span class="code-method">dev</span><span
@@ -152,7 +172,7 @@
                     <div class="flex">
                         <div class="especialidades-box glass-card">
                             <i class="bi bi-filetype-java" aria-hidden="true"></i>
-                            <h3>Java & Spring Boot</h3>
+                            <h3>Java &amp; Spring Boot</h3>
                             <p>Construção de APIs REST robustas com Java 21 e Spring Boot. Persistência com
                                 JPA/Hibernate, mensageria assíncrona com Kafka, documentação com Swagger e
                                 testes integrados. Debugging avançado de payloads e chamadas HTTP.</p>
@@ -160,7 +180,7 @@
 
                         <div class="especialidades-box glass-card">
                             <i class="bi bi-database" aria-hidden="true"></i>
-                            <h3>Bancos de Dados & Análise</h3>
+                            <h3>Bancos de Dados &amp; Análise</h3>
                             <p>Modelagem e integração com PostgreSQL, MySQL e MongoDB. Queries complexas para
                                 investigação de causa raiz, mineração de logs e validação de consistência de
                                 dados em ambientes de produção.</p>
@@ -168,7 +188,7 @@
 
                         <div class="especialidades-box glass-card">
                             <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
-                            <h3>Cloud, DevOps & Automação</h3>
+                            <h3>Cloud, DevOps &amp; Automação</h3>
                             <p>Containers com Docker, deploy em AWS e Azure, automação com scripts JavaScript,
                                 monitoramento de endpoints e administração de Google Workspace com
                                 provisionamento de identidades.</p>
@@ -176,22 +196,22 @@
                     </div>
 
                     <!-- Tech Stack Badges -->
-                    <div class="tech-stack">
-                        <span class="tech-badge"><i class="bi bi-filetype-java" aria-hidden="true"></i> Java</span>
-                        <span class="tech-badge"><i class="bi bi-bootstrap" aria-hidden="true"></i> Spring Boot</span>
-                        <span class="tech-badge"><i class="bi bi-hdd-rack" aria-hidden="true"></i> REST APIs</span>
-                        <span class="tech-badge"><i class="bi bi-database" aria-hidden="true"></i> PostgreSQL</span>
-                        <span class="tech-badge"><i class="bi bi-database-fill" aria-hidden="true"></i> MySQL</span>
-                        <span class="tech-badge"><i class="bi bi-filetype-doc" aria-hidden="true"></i> MongoDB</span>
-                        <span class="tech-badge"><i class="bi bi-box-seam" aria-hidden="true"></i> Docker</span>
-                        <span class="tech-badge"><i class="bi bi-cloud" aria-hidden="true"></i> AWS</span>
-                        <span class="tech-badge"><i class="bi bi-microsoft" aria-hidden="true"></i> Azure</span>
-                        <span class="tech-badge"><i class="bi bi-chat-dots" aria-hidden="true"></i> Kafka</span>
-                        <span class="tech-badge"><i class="bi bi-git" aria-hidden="true"></i> Git</span>
-                        <span class="tech-badge"><i class="bi bi-filetype-html" aria-hidden="true"></i> HTML</span>
-                        <span class="tech-badge"><i class="bi bi-filetype-css" aria-hidden="true"></i> CSS</span>
-                        <span class="tech-badge"><i class="bi bi-braces" aria-hidden="true"></i> JavaScript</span>
-                    </div>
+                    <ul class="tech-stack" aria-label="Tecnologias">
+                        <li class="tech-badge"><i class="bi bi-cup-hot" aria-hidden="true"></i> Java</li>
+                        <li class="tech-badge"><i class="bi bi-leaf" aria-hidden="true"></i> Spring Boot</li>
+                        <li class="tech-badge"><i class="bi bi-hdd-rack" aria-hidden="true"></i> REST APIs</li>
+                        <li class="tech-badge"><i class="bi bi-database" aria-hidden="true"></i> PostgreSQL</li>
+                        <li class="tech-badge"><i class="bi bi-database-fill" aria-hidden="true"></i> MySQL</li>
+                        <li class="tech-badge"><i class="bi bi-braces-asterisk" aria-hidden="true"></i> MongoDB</li>
+                        <li class="tech-badge"><i class="bi bi-box-seam" aria-hidden="true"></i> Docker</li>
+                        <li class="tech-badge"><i class="bi bi-amazon" aria-hidden="true"></i> AWS</li>
+                        <li class="tech-badge"><i class="bi bi-microsoft" aria-hidden="true"></i> Azure</li>
+                        <li class="tech-badge"><i class="bi bi-broadcast" aria-hidden="true"></i> Kafka</li>
+                        <li class="tech-badge"><i class="bi bi-git" aria-hidden="true"></i> Git</li>
+                        <li class="tech-badge"><i class="bi bi-filetype-html" aria-hidden="true"></i> HTML</li>
+                        <li class="tech-badge"><i class="bi bi-filetype-css" aria-hidden="true"></i> CSS</li>
+                        <li class="tech-badge"><i class="bi bi-filetype-js" aria-hidden="true"></i> JavaScript</li>
+                    </ul>
                 </div>
             </section>
 
@@ -275,44 +295,84 @@
                         <a href="https://qrcode-front-rust.vercel.app/" target="_blank" rel="noopener noreferrer"
                             class="portfolio-card glass-card">
                             <div class="port-img-container">
-                                <img src="images/QRCode.png" alt="Gerador de QR Code" width="410" height="634"
-                                    loading="lazy" decoding="async">
+                                <img src="images/thumbs/qrcode.jpg" alt="Tela do Gerador de QR Code" width="720"
+                                    height="403" loading="lazy" decoding="async">
                             </div>
                             <div class="port-info">
-                                <strong>Gerador de QR Code</strong>
-                                <p class="port-desc">API que gera QR Codes dinâmicos e armazena na nuvem com upload para
-                                    S3.</p>
-                                <p>Java 21, Spring Boot, AWS S3, Docker</p>
+                                <h3>Gerador de QR Code</h3>
+                                <p class="port-desc">API que gera QR Codes dinâmicos e armazena na nuvem com upload para S3.</p>
+                                <ul class="port-tags" aria-label="Tecnologias">
+                                    <li>Java 21</li>
+                                    <li>Spring Boot</li>
+                                    <li>AWS S3</li>
+                                    <li>Docker</li>
+                                </ul>
+                                <span class="port-link"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Abrir aplicação</span>
                             </div>
                         </a>
 
-                        <a href="#portfolio" class="portfolio-card glass-card">
-                            <div class="port-img-container">
-                                <img src="images/imagem-cadastro.png" alt="Cadastro Clientes API" loading="lazy"
-                                    decoding="async">
+                        <a href="https://github.com/Rubimze/projeto-cadastro-clientes" target="_blank" rel="noopener noreferrer"
+                            class="portfolio-card glass-card">
+                            <div class="port-img-container api-cover" aria-hidden="true">
+                                <div class="code-window-bar">
+                                    <span class="window-dot dot-close"></span>
+                                    <span class="window-dot dot-min"></span>
+                                    <span class="window-dot dot-max"></span>
+                                    <span class="window-filename">ClienteRestController.java</span>
+                                </div>
+                                <div class="api-rotas">
+                                    <span><b>GET</b> /clientes</span>
+                                    <span><b>POST</b> /clientes</span>
+                                    <span><b>PUT</b> /clientes/{id}</span>
+                                    <span><b>DELETE</b> /clientes/{id}</span>
+                                </div>
                             </div>
                             <div class="port-info">
-                                <strong>Cadastro Clientes API</strong>
-                                <p class="port-desc">CRUD completo de clientes com persistência relacional e
-                                    documentação interativa.</p>
-                                <p>Java 21, Spring Boot, JPA/Hibernate, H2, Maven, Swagger</p>
+                                <h3>Cadastro Clientes API</h3>
+                                <p class="port-desc">CRUD completo de clientes com persistência relacional e documentação interativa.</p>
+                                <ul class="port-tags" aria-label="Tecnologias">
+                                    <li>Java</li>
+                                    <li>Spring Boot</li>
+                                    <li>JPA/Hibernate</li>
+                                    <li>H2</li>
+                                    <li>Maven</li>
+                                    <li>Swagger</li>
+                                </ul>
+                                <span class="port-link"><i class="bi bi-github" aria-hidden="true"></i> Ver código no GitHub</span>
                             </div>
                         </a>
 
-                        <a href="#portfolio" class="portfolio-card glass-card">
-                            <div class="port-img-container">
-                                <img src="images/imagem-dslist.png" alt="DSList" loading="lazy" decoding="async">
+                        <a href="https://github.com/Rubimze/projeto-java-spring" target="_blank" rel="noopener noreferrer"
+                            class="portfolio-card glass-card">
+                            <div class="port-img-container api-cover" aria-hidden="true">
+                                <div class="code-window-bar">
+                                    <span class="window-dot dot-close"></span>
+                                    <span class="window-dot dot-min"></span>
+                                    <span class="window-dot dot-max"></span>
+                                    <span class="window-filename">GameListController.java</span>
+                                </div>
+                                <div class="api-rotas">
+                                    <span><b>GET</b> /games</span>
+                                    <span><b>GET</b> /lists</span>
+                                    <span><b>GET</b> /lists/{id}/games</span>
+                                    <span><b>POST</b> /lists/{id}/replacement</span>
+                                </div>
                             </div>
                             <div class="port-info">
-                                <strong>DSList</strong>
-                                <p class="port-desc">API REST para gerenciamento e organização de listas de jogos com
-                                    reordenação.</p>
-                                <p>Java 21, Spring Boot, REST API, JPA/Hibernate, Maven</p>
+                                <h3>DSList</h3>
+                                <p class="port-desc">API REST para gerenciamento e organização de listas de jogos com reordenação.</p>
+                                <ul class="port-tags" aria-label="Tecnologias">
+                                    <li>Java 21</li>
+                                    <li>Spring Boot</li>
+                                    <li>JPA/Hibernate</li>
+                                    <li>Maven</li>
+                                </ul>
+                                <span class="port-link"><i class="bi bi-github" aria-hidden="true"></i> Ver código no GitHub</span>
                             </div>
                         </a>
                     </div>
 
-                    <div class="scroll-indicator-container">
+                    <div class="scroll-indicator-container" aria-hidden="true">
                         <div class="scroll-indicator-bar" id="scroll-bar-portfolio"></div>
                     </div>
                 </div>
@@ -323,106 +383,106 @@
                     <h2 class="titulo">MEUS <span>CERTIFICADOS.</span></h2>
                     <div class="flex">
 
-                        <a href="images/certificados/UNA - Análise e Desenvolvimento de Sistemas.pdf" target="_blank"
+                        <a href="images/certificados/UNA%20-%20Análise%20e%20Desenvolvimento%20de%20Sistemas.pdf" target="_blank"
                             rel="noopener noreferrer" class="certificado-card glass-card">
                             <div class="cert-img-container">
-                                <img src="images/certificados/UNA - Análise e Desenvolvimento de Sistemas.png"
+                                <img src="images/thumbs/una-ads.jpg"
                                     alt="Certificado de Graduação em Análise e Desenvolvimento de Sistemas - UNA"
-                                    width="1760" height="1240" loading="lazy" decoding="async">
+                                    width="720" height="507" loading="lazy" decoding="async">
                             </div>
                             <div class="cert-info">
                                 <h3>Análise e Desenvolvimento de Sistemas</h3>
                                 <p><strong>Graduação - UNA</strong></p>
-                                <p>2030 hrs</p>
+                                <p>2.030 horas</p>
                             </div>
                         </a>
 
-                        <a href="images/certificados/Cisco - Network Essencials.pdf" target="_blank"
+                        <a href="images/certificados/Cisco%20-%20Network%20Essencials.pdf" target="_blank"
                             rel="noopener noreferrer" class="certificado-card glass-card">
                             <div class="cert-img-container">
-                                <img src="images/certificados/Cisco - Network Essencials.png"
+                                <img src="images/thumbs/cisco-networking.jpg"
                                     alt="Certificado Networking Essentials - Cisco Networking Academy"
-                                    width="2282" height="1458" loading="lazy" decoding="async">
+                                    width="720" height="460" loading="lazy" decoding="async">
                             </div>
                             <div class="cert-info">
-                                <h3>Networking Essencials</h3>
+                                <h3>Networking Essentials</h3>
                                 <p><strong>Cisco Networking Academy</strong></p>
-                                <p>70 hrs</p>
+                                <p>70 horas</p>
                             </div>
                         </a>
 
-                        <a href="images/certificados/Udemy - Java COMPLETO Programação Orientada a Objetos.pdf"
+                        <a href="images/certificados/Udemy%20-%20Java%20COMPLETO%20Programação%20Orientada%20a%20Objetos.pdf"
                             target="_blank" rel="noopener noreferrer" class="certificado-card glass-card">
                             <div class="cert-img-container">
-                                <img src="images/certificados/Udemy - Java COMPLETO Programação Orientada a Objetos.png"
+                                <img src="images/thumbs/udemy-java.jpg"
                                     alt="Certificado Java Completo e Programação Orientada a Objetos - Udemy"
-                                    width="702" height="524" loading="lazy" decoding="async">
+                                    width="720" height="537" loading="lazy" decoding="async">
                             </div>
                             <div class="cert-info">
                                 <h3>Java Completo e POO</h3>
                                 <p><strong>Udemy</strong></p>
-                                <p>54 hrs</p>
+                                <p>54 horas</p>
                             </div>
                         </a>
 
-                        <a href="images/certificados/DIO - Bootcamp CI&T.pdf" target="_blank" rel="noopener noreferrer"
+                        <a href="images/certificados/DIO%20-%20Bootcamp%20CI%26T.pdf" target="_blank" rel="noopener noreferrer"
                             class="certificado-card glass-card">
                             <div class="cert-img-container">
-                                <img src="images/certificados/DIO - Bootcamp CI&T.png"
+                                <img src="images/thumbs/dio-bootcamp.jpg"
                                     alt="Certificado Bootcamp Backend Java e AWS - DIO"
-                                    width="1908" height="1350" loading="lazy" decoding="async">
+                                    width="720" height="509" loading="lazy" decoding="async">
                             </div>
                             <div class="cert-info">
-                                <h3>Bootcamp Backend Java & AWS</h3>
+                                <h3>Bootcamp Backend Java &amp; AWS</h3>
                                 <p><strong>DIO</strong></p>
-                                <p>54 hrs</p>
+                                <p>72 horas</p>
                             </div>
                         </a>
 
-                        <a href="images/certificados/PRODABEL - Programação Web 1.pdf" target="_blank"
+                        <a href="images/certificados/PRODABEL%20-%20Programação%20Web%201.pdf" target="_blank"
                             rel="noopener noreferrer" class="certificado-card glass-card">
                             <div class="cert-img-container">
-                                <img src="images/certificados/PRODABEL - Programação Web 1.png"
+                                <img src="images/thumbs/prodabel-web-1.jpg"
                                     alt="Certificado HTML e CSS - PRODABEL"
-                                    width="843" height="587" loading="lazy" decoding="async">
+                                    width="720" height="501" loading="lazy" decoding="async">
                             </div>
                             <div class="cert-info">
                                 <h3>HTML e CSS</h3>
                                 <p><strong>PRODABEL</strong></p>
-                                <p>30 hrs</p>
+                                <p>30 horas</p>
                             </div>
                         </a>
 
-                        <a href="images/certificados/PRODABEL - Programação Web 2.pdf" target="_blank"
+                        <a href="images/certificados/PRODABEL%20-%20Programação%20Web%202.pdf" target="_blank"
                             rel="noopener noreferrer" class="certificado-card glass-card">
                             <div class="cert-img-container">
-                                <img src="images/certificados/PRODABEL - Programação Web 2.png"
+                                <img src="images/thumbs/prodabel-web-2.jpg"
                                     alt="Certificado Lógica de Programação e JavaScript - PRODABEL"
-                                    width="748" height="528" loading="lazy" decoding="async">
+                                    width="720" height="508" loading="lazy" decoding="async">
                             </div>
                             <div class="cert-info">
-                                <h3>Lógica de Programação e Javascript</h3>
+                                <h3>Lógica de Programação e JavaScript</h3>
                                 <p><strong>PRODABEL</strong></p>
-                                <p>16 hrs</p>
+                                <p>16 horas</p>
                             </div>
                         </a>
 
-                        <a href="images/certificados/EJEF - GoogleDay.pdf" target="_blank" rel="noopener noreferrer"
+                        <a href="images/certificados/EJEF%20-%20GoogleDay.pdf" target="_blank" rel="noopener noreferrer"
                             class="certificado-card glass-card">
                             <div class="cert-img-container">
-                                <img src="images/certificados/EJEF - GoogleDay.png"
+                                <img src="images/thumbs/ejef-googleday.jpg"
                                     alt="Certificado Imersão GoogleDay - TJMG"
-                                    width="841" height="588" loading="lazy" decoding="async">
+                                    width="720" height="503" loading="lazy" decoding="async">
                             </div>
                             <div class="cert-info">
                                 <h3>Imersão GoogleDay</h3>
                                 <p><strong>TJMG</strong></p>
-                                <p>13 hrs</p>
+                                <p>13 horas</p>
                             </div>
                         </a>
                     </div>
 
-                    <div class="scroll-indicator-container">
+                    <div class="scroll-indicator-container" aria-hidden="true">
                         <div class="scroll-indicator-bar" id="scroll-bar"></div>
                     </div>
                 </div>
@@ -432,19 +492,27 @@
                 <div class="interface">
                     <h2 class="titulo">FALE <span>COMIGO.</span></h2>
                     <form id="form-contato">
-                        <input type="text" id="nome" name="nome" autocomplete="name" aria-label="Seu nome completo"
-                            placeholder="Seu nome completo:" required>
-                        <input type="email" id="email" name="email" autocomplete="email" aria-label="Seu e-mail"
-                            placeholder="Seu e-mail:" required>
-                        <input type="tel" id="celular" name="celular" autocomplete="tel" aria-label="Seu celular"
-                            placeholder="Seu celular:">
-                        <textarea id="mensagem" name="mensagem" aria-label="Sua mensagem" placeholder="Sua mensagem"
-                            required></textarea>
-
-                        <div class="mrs-enviar">
-                            <input type="submit" value="ENVIAR">
+                        <div class="campo">
+                            <label for="nome">Nome completo</label>
+                            <input type="text" id="nome" name="nome" autocomplete="name" required>
                         </div>
-                        <div id="msg-retorno" class="msg-retorno" role="status" aria-live="polite"></div>
+                        <div class="campo">
+                            <label for="email">E-mail</label>
+                            <input type="email" id="email" name="email" autocomplete="email" required>
+                        </div>
+                        <div class="campo">
+                            <label for="celular">Celular (opcional)</label>
+                            <input type="tel" id="celular" name="celular" autocomplete="tel">
+                        </div>
+                        <div class="campo">
+                            <label for="mensagem">Mensagem</label>
+                            <textarea id="mensagem" name="mensagem" required></textarea>
+                        </div>
+
+                        <div class="mrs-contato mrs-enviar">
+                            <button type="submit">Enviar mensagem</button>
+                        </div>
+                        <div id="msg-retorno" class="msg-retorno" role="status"></div>
                     </form>
                 </div>
             </section>
@@ -475,7 +543,7 @@
                                 <i class="bi bi-github" aria-hidden="true"></i>
                             </a>
 
-                            <a href="docs/Curriculo - Matheus Rubim de Sousa - DevJava.pdf"
+                            <a href="docs/Curriculo%20-%20Matheus%20Rubim%20de%20Sousa%20-%20DevJava.pdf"
                                 download="Matheus_Rubim_Curriculo.pdf" class="mrs-btn-social"
                                 aria-label="Baixar Currículo" title="Baixar meu Currículo">
                                 <i class="bi bi-person-lines-fill" aria-hidden="true"></i>

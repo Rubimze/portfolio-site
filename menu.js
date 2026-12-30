@@ -5,55 +5,62 @@ const mrsMenu = document.getElementById('mrs-menu');
 const menu = document.getElementById('menu-mobile');
 const overlay = document.getElementById('overlay-menu');
 const btnFechar = document.getElementById('mrs-fechar');
-const linksMenu = menu.querySelectorAll('nav ul li a'); 
+const linksMenu = menu.querySelectorAll('nav a');
 
-// 1. Abre o menu ao clicar no ícone de sanduíche
-mrsMenu.addEventListener('click', () => {
-    menu.classList.add('abrir-menu');
-});
+// Enquanto o menu está aberto, o resto da página fica fora do alcance do teclado e do leitor de tela
+const areasDeFundo = document.querySelectorAll('header, .overflow-wrapper');
+const telaDesktop = window.matchMedia('(min-width: 1021px)');
 
-// 2. Fecha o menu ao clicar no "X"
-btnFechar.addEventListener('click', () => {
-    menu.classList.remove('abrir-menu');
-});
+function alternarMenu(abrir) {
+    if (menu.classList.contains('abrir-menu') === abrir) return;
 
-// 3. Fecha o menu ao clicar na parte escura fora dele
-overlay.addEventListener('click', () => {
-    menu.classList.remove('abrir-menu');
-});
+    menu.classList.toggle('abrir-menu', abrir);
+    menu.inert = !abrir;
+    areasDeFundo.forEach(area => { area.inert = abrir; });
+    document.body.classList.toggle('menu-aberto', abrir);
+    mrsMenu.setAttribute('aria-expanded', String(abrir));
+    (abrir ? btnFechar : mrsMenu).focus({ preventScroll: true });
+}
 
-// 4. Fecha o menu automaticamente quando um link é selecionado
-linksMenu.forEach(link => {
-    link.addEventListener('click', () => {
-        menu.classList.remove('abrir-menu');
-    });
+mrsMenu.addEventListener('click', () => alternarMenu(true));
+btnFechar.addEventListener('click', () => alternarMenu(false));
+overlay.addEventListener('click', () => alternarMenu(false));
+linksMenu.forEach(link => link.addEventListener('click', () => alternarMenu(false)));
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') alternarMenu(false);
 });
+telaDesktop.addEventListener('change', () => alternarMenu(false));
 
 // ==========================================
 // LÓGICA DO MODO NOTURNO (Dark Mode)
 // ==========================================
 const btnTema = document.getElementById('mrs-tema');
 const iconeTema = btnTema.querySelector('i');
+const metaCorTema = document.querySelector('meta[name="theme-color"]');
 const htmlTag = document.documentElement;
 
-// Recupera a preferência do usuário salva no navegador
-const temaSalvo = localStorage.getItem('tema');
-
-// Se o modo escuro foi salvo anteriormente, aplica na inicialização
-if (temaSalvo === 'dark') {
-    htmlTag.setAttribute('data-theme', 'dark');
-    iconeTema.classList.replace('bi-moon-fill', 'bi-sun-fill'); 
+// Sincroniza ícone, estado do botão e cor da barra do navegador com o tema ativo.
+// O tema salvo já foi aplicado pelo script inline do <head>.
+function sincronizarTema() {
+    const isDark = htmlTag.getAttribute('data-theme') === 'dark';
+    iconeTema.className = `bi ${isDark ? 'bi-sun-fill' : 'bi-moon-fill'}`;
+    btnTema.setAttribute('aria-pressed', String(isDark));
+    if (metaCorTema) metaCorTema.content = isDark ? '#0B0F19' : '#FAF9F6';
 }
 
-// Alternância entre os temas ao clicar no botão
 btnTema.addEventListener('click', () => {
-    const isDark = htmlTag.getAttribute('data-theme') === 'dark';
-    const novoTema = isDark ? 'light' : 'dark';
-    
-    isDark ? htmlTag.removeAttribute('data-theme') : htmlTag.setAttribute('data-theme', 'dark');
-    localStorage.setItem('tema', novoTema);
-    iconeTema.classList.replace(isDark ? 'bi-sun-fill' : 'bi-moon-fill', isDark ? 'bi-moon-fill' : 'bi-sun-fill');
+    const novoTema = htmlTag.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    if (novoTema === 'dark') htmlTag.setAttribute('data-theme', 'dark');
+    else htmlTag.removeAttribute('data-theme');
+    sincronizarTema();
+    try {
+        localStorage.setItem('tema', novoTema);
+    } catch (e) {
+        // Navegador bloqueou o armazenamento: o tema vale só para esta visita
+    }
 });
+
+sincronizarTema();
 
 // ==========================================
 // LÓGICA DO CABEÇALHO FIXO, NAVEGAÇÃO INSTANTÂNEA E ESTADO DINÂMICO DA LOGO
@@ -75,6 +82,8 @@ const secoesConfig = [
 
 const mapaHashParaEstado = new Map(secoesConfig.map(item => [item.hash, item.estado]));
 
+const linksDesktop = document.querySelectorAll('.menu-desktop a');
+
 let secoesOffsets = [];
 let estadoLogoAtual = 'inicio';
 let typingInterval = null;
@@ -86,7 +95,7 @@ let scrollAnimId = null;
 function atualizarOffsetsSecoes() {
     secoesOffsets = secoesConfig.map(item => ({
         estado: item.estado,
-        top: item.el.offsetTop
+        top: item.el.getBoundingClientRect().top + window.scrollY
     }));
 }
 
@@ -135,6 +144,7 @@ function definirEstadoLogo(novoEstado) {
     if (headerLogo) {
         headerLogo.setAttribute('aria-label', `rubim.dev(${novoEstado}); - Voltar ao início`);
     }
+    marcarLinkAtivo(novoEstado);
     animarTrocaEstadoLogo(novoEstado);
 }
 
@@ -158,6 +168,17 @@ function atualizarEstadoLogo(scrollAtual) {
     }
 
     definirEstadoLogo(novoEstado);
+}
+
+// Destaca no menu o link da seção em leitura
+function marcarLinkAtivo(estado) {
+    linksDesktop.forEach(link => {
+        if (mapaHashParaEstado.get(link.getAttribute('href')) === estado) {
+            link.setAttribute('aria-current', 'true');
+        } else {
+            link.removeAttribute('aria-current');
+        }
+    });
 }
 
 // Cancelamento imediato caso o usuário assuma o controle manual durante o voo do scroll
@@ -217,7 +238,7 @@ function rolarSuavePara(targetY) {
 // Intercepta links de navegação interna para resposta instantânea e sem conflito com carrosséis
 document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener('click', (e) => {
-        if (e.defaultPrevented || link.classList.contains('portfolio-card')) return;
+        if (e.defaultPrevented) return;
 
         const hash = link.getAttribute('href');
         if (!hash || hash === '#') return;
@@ -227,7 +248,7 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
 
         e.preventDefault();
 
-        const headerOffset = 100;
+        const headerOffset = header.offsetHeight;
         const maxPageScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
         const rawTargetY = hash === '#topo'
             ? 0
@@ -244,33 +265,21 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
             history.pushState(null, '', hash);
         }
 
+        // Leva o foco do teclado junto com a rolagem
+        if (hash !== '#topo') {
+            destino.setAttribute('tabindex', '-1');
+            destino.focus({ preventScroll: true });
+        }
+
         rolarSuavePara(targetY);
     });
 });
 
 atualizarOffsetsSecoes();
+marcarLinkAtivo(estadoLogoAtual);
 window.addEventListener('load', () => {
     atualizarOffsetsSecoes();
     atualizarEstadoLogo(window.scrollY);
-
-    // Pré-decodifica imagens lazy em segundo plano no tempo ocioso para evitar engasgos no primeiro scroll
-    const preDecodificarImagens = () => {
-        const imagensLazy = Array.from(document.querySelectorAll('img[loading="lazy"]'));
-        imagensLazy.forEach((img, idx) => {
-            setTimeout(() => {
-                img.loading = 'eager';
-                if (typeof img.decode === 'function') {
-                    img.decode().catch(() => {});
-                }
-            }, idx * 120);
-        });
-    };
-
-    if ('requestIdleCallback' in window) {
-        window.requestIdleCallback(preDecodificarImagens, { timeout: 2000 });
-    } else {
-        setTimeout(preDecodificarImagens, 1200);
-    }
 });
 
 if ('ResizeObserver' in window) {
@@ -286,11 +295,7 @@ window.addEventListener('scroll', () => {
         window.requestAnimationFrame(() => {
             const scrollAtual = window.scrollY;
 
-            if (scrollAtual > 50) {
-                header.classList.add('header-com-sombra');
-            } else {
-                header.classList.remove('header-com-sombra');
-            }
+            header.classList.toggle('header-com-sombra', scrollAtual > 50);
 
             atualizarEstadoLogo(scrollAtual);
             isScrolling = false;
@@ -318,6 +323,7 @@ function initCarrossel(selectorContainer, selectorBarra) {
     let isPaused = false;
     let isHoveringContainer = false;
     let isHoveringBar = false;
+    let isFocusWithin = false;
     let isDraggingContainer = false;
     let isDraggingBar = false;
     let currentScroll = 0;
@@ -375,7 +381,7 @@ function initCarrossel(selectorContainer, selectorBarra) {
             clearTimeout(resumeDelayTimeout);
             resumeDelayTimeout = null;
         }
-        if (isDraggingBar || isDraggingContainer || isHoveringBar || isHoveringContainer) return;
+        if (isDraggingBar || isDraggingContainer || isHoveringBar || isHoveringContainer || isFocusWithin) return;
 
         isPaused = true;
         accelStartTime = null;
@@ -383,7 +389,7 @@ function initCarrossel(selectorContainer, selectorBarra) {
 
         resumeDelayTimeout = setTimeout(() => {
             resumeDelayTimeout = null;
-            if (isDraggingBar || isDraggingContainer || isHoveringBar || isHoveringContainer) return;
+            if (isDraggingBar || isDraggingContainer || isHoveringBar || isHoveringContainer || isFocusWithin) return;
             atualizarLimites();
             accelStartTime = null;
             lastFrameTime = null;
@@ -407,8 +413,14 @@ function initCarrossel(selectorContainer, selectorBarra) {
     }, { passive: true });
 
     // Acessibilidade (A11y): Pausa ao navegar com teclado (Tab)
-    container.addEventListener('focusin', pausar);
-    container.addEventListener('focusout', () => agendarRetomada(resumeDelayMs));
+    container.addEventListener('focusin', () => {
+        isFocusWithin = true;
+        pausar();
+    });
+    container.addEventListener('focusout', () => {
+        isFocusWithin = false;
+        agendarRetomada(resumeDelayMs);
+    });
 
     // Drag-to-Scroll nos cards (Mouse)
     let startX = 0;
@@ -416,6 +428,7 @@ function initCarrossel(selectorContainer, selectorBarra) {
     let dragged = false;
 
     container.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
         pausar();
         atualizarLimites();
         isDraggingContainer = true;
@@ -455,7 +468,8 @@ function initCarrossel(selectorContainer, selectorBarra) {
     // Prevenir clique acidental após arrasto e drag nativo da imagem
     container.querySelectorAll('a').forEach(link => {
         link.addEventListener('click', (e) => {
-            if (dragged) e.preventDefault();
+            // detail === 0 indica acionamento por teclado, que nunca é resultado de arrasto
+            if (dragged && e.detail !== 0) e.preventDefault();
         });
         link.addEventListener('dragstart', (e) => e.preventDefault());
     });
@@ -469,7 +483,7 @@ function initCarrossel(selectorContainer, selectorBarra) {
 
         const clampedScroll = clamp(container.scrollLeft, 0, maxScroll);
 
-        if (isPaused || isDraggingContainer || isDraggingBar) {
+        if (isPaused || isDraggingContainer || isDraggingBar || prefereMovimentoReduzido.matches) {
             currentScroll = clampedScroll;
             if (clampedScroll >= maxScroll - 1) isScrollingRight = false;
             else if (clampedScroll <= 1) isScrollingRight = true;
@@ -588,7 +602,7 @@ function initCarrossel(selectorContainer, selectorBarra) {
             return;
         }
 
-        if (!navegacaoProgramaticaAtiva && maxScroll > 0 && !isPaused && !isDraggingContainer && !isDraggingBar) {
+        if (!prefereMovimentoReduzido.matches && !navegacaoProgramaticaAtiva && maxScroll > 0 && !isPaused && !isDraggingContainer && !isDraggingBar) {
             if (accelStartTime === null) {
                 accelStartTime = timestamp;
                 lastFrameTime = timestamp;
@@ -619,8 +633,11 @@ function initCarrossel(selectorContainer, selectorBarra) {
                 }
             }
 
-            isAutoScrollTick = true;
+            // Só sinaliza o tick se a posição mudou de fato; sem mudança o evento "scroll" não dispara
+            // e a flag engoliria a próxima rolagem manual
+            const posicaoAnterior = container.scrollLeft;
             container.scrollLeft = currentScroll;
+            isAutoScrollTick = container.scrollLeft !== posicaoAnterior;
             syncBarra(currentScroll);
         } else {
             lastFrameTime = timestamp;

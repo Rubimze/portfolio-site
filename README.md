@@ -46,7 +46,7 @@ sequenceDiagram
     actor Matheus as Matheus Rubim (E-mail)
 
     Visitante->>UI: Preenche formulário e clica em "ENVIAR"
-    Note over UI: Trava botão (anti-spam), exibe "ENVIANDO..." e arma AbortController (30s)
+    Note over UI: Trava botão (anti-spam), exibe "Enviando…" e arma AbortController (60s)
     UI->>API: POST /api/contato (JSON Payload via Fetch)
     API->>API: Valida payload e processa despacho do e-mail
     API-->>Matheus: Notificação e mensagem entregues na caixa postal
@@ -93,23 +93,23 @@ sequenceDiagram
 - **Scroll Padding:** Configurado com `scroll-padding-top: 100px` para impedir que o cabeçalho fixo cubra os títulos das seções ao navegar.
 
 ### 3. Carrosséis Bidirecionais com Auto-Scroll e Scrubbing
-Implementado nativamente em [menu.js](file:///c:/Users/p0168934/Documents/Matheus%20Pessoal/portfolio-site/menu.js) para as seções de **Projetos** e **Certificados**:
+Implementado nativamente em [menu.js](menu.js) para as seções de **Projetos** e **Certificados**:
 - **Auto-Scroll:** Movimentação contínua que inverte a direção ao alcançar as extremidades.
 - **Pausa Inteligente & Acessibilidade:** O carrossel pausa automaticamente ao passar o mouse, ao tocar na tela ou ao navegar com teclado via `Tab`.
 - **Drag-to-Scroll (Mouse):** Suporte a clique e arraste com o mouse para rolagem horizontal, prevenindo a abertura acidental de links durante o movimento.
 - **Barra de Scrubbing Interativa:** O usuário pode clicar ou arrastar diretamente na barra de rolagem inferior para navegar pela lista.
 
 ### 4. Formulário Resiliente com Anti-Spam e AbortController
-A rotina em [contato.js](file:///c:/Users/p0168934/Documents/Matheus%20Pessoal/portfolio-site/contato.js) trata a integração de rede com práticas defensivas:
-- **Proteção Contra SPAM e Cliques Múltiplos:** Ao enviar, o botão é bloqueado (`disabled = true`), o cursor muda para `not-allowed`, a opacidade é reduzida e o rótulo é alterado para `"ENVIANDO..."`.
-- **Mecanismo Anti-Timeout (AbortController):** Como servidores em nuvem gratuita podem entrar em estado de dormência (*cold start*), um temporizador de 30 segundos com `AbortController` evita travamentos:
+A rotina em [contato.js](contato.js) trata a integração de rede com práticas defensivas:
+- **Proteção Contra SPAM e Cliques Múltiplos:** Ao enviar, o botão é bloqueado (`disabled = true`), a opacidade é reduzida e o rótulo é alterado para `"Enviando…"`. Após 6 segundos de espera, um aviso explica que o servidor está iniciando.
+- **Mecanismo Anti-Timeout (AbortController):** Como servidores em nuvem gratuita podem entrar em estado de dormência (*cold start*), um temporizador de 60 segundos com `AbortController` evita travamentos:
   ```javascript
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 30000);
+  const timeoutId = setTimeout(() => controller.abort(), 60000);
   ```
 - **Tratamento de Erros:**
-  - `AbortError`: Informa que o servidor estava acordando e orienta a reenviar.
-  - Alertas visuais flutuantes (`msg-sucesso` e `msg-erro`) com descarte automático em 8 segundos.
+  - `AbortError`: Informa que o servidor demorou e orienta a reenviar ou escrever por e-mail.
+  - A mensagem de sucesso some em 8 segundos; a de erro permanece até o próximo envio.
 
 ### 5. Mobile-First e Dynamic Viewport
 - **Ajuste Dinâmico no Mobile:** O menu lateral adota a unidade `100dvh` (*Dynamic Viewport Height*), impedindo cortes visuais provocados pelas barras dinâmicas do Safari (iOS) e Chrome (Android).
@@ -137,8 +137,7 @@ portfolio-site/
 └── images/                 # Ativos de mídia, logotipos e capturas de tela
     ├── Logo cabeçalho.png
     ├── QRCode.png
-    ├── imagem-cadastro.png
-    ├── imagem-dslist.png
+    ├── thumbs/             # Miniaturas otimizadas exibidas nos cards
     └── certificados/       # Comprovantes em PDF e imagens de certificados
 ```
 
@@ -178,7 +177,7 @@ A interface se comunica com o backend em **Java** através da seguinte rota REST
 | :--- | :--- | :--- |
 | `200 OK` / `201 Created` | Mensagem gravada e encaminhada com sucesso | Notificação de sucesso verde, formulário limpo (`reset()`) e botão restaurado. |
 | `4xx` / `5xx` | Erro de validação ou indisponibilidade no servidor | Notificação de erro e campos preservados para reenvio. |
-| `AbortError` (30s) | Tempo limite atingido (*cold start* do servidor) | Notificação orientando o usuário a clicar novamente para enviar. |
+| `AbortError` (60s) | Tempo limite atingido (*cold start* do servidor) | Notificação orientando o usuário a clicar novamente para enviar. |
 
 ---
 
@@ -216,7 +215,7 @@ A interface se comunica com o backend em **Java** através da seguinte rota REST
 - **Graduação em Análise e Desenvolvimento de Sistemas** — Centro Universitário UNA (2.030 hrs)
 - **Networking Essentials** — Cisco Networking Academy (70 hrs)
 - **Java Completo e Programação Orientada a Objetos** — Udemy / Prof. Nélio Alves (54 hrs)
-- **Bootcamp Backend Java & AWS** — Digital Innovation One (DIO) / CI&T (54 hrs)
+- **Bootcamp Backend Java & AWS** — Digital Innovation One (DIO) / CI&T (72 hrs)
 - **Programação Web I & II (HTML, CSS e JS)** — PRODABEL (46 hrs)
 - **Imersão GoogleDay** — EJEF / TJMG (13 hrs)
 
