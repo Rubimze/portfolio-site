@@ -1,4 +1,3 @@
-
 # Matheus Rubim - Portfólio Front-end
 
 <div align="center">
@@ -7,13 +6,11 @@
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript ES6+](https://img.shields.io/badge/JavaScript_ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Java Backend](https://img.shields.io/badge/API_Contato-Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![API de contato em Java](https://img.shields.io/badge/API_Contato-Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 
-<p align="center">
-  <strong>Interface desenvolvida em HTML5 e CSS3, hospedada no GitHub Pages e integração com API Java para envio de formulário para contato.</strong>
-</p>
+**Site do meu portfólio como Desenvolvedor Backend Java, feito em HTML, CSS e JavaScript puros e integrado a uma API própria em Spring Boot.**
 
-[Acessar Portfólio Online](https://rubimze.github.io/portfolio-site/)
+[Acessar o portfólio](https://rubimze.github.io/portfolio-site/) | [Código da API de contato](https://github.com/Rubimze/portfolio-api)
 
 </div>
 
@@ -21,103 +18,103 @@
 
 ## 📌 Visão Geral
 
-Este repositório contém o código-fonte da interface web do meu portfólio profissional, Desenvolvedor Backend com foco no ecossistema Java / Spring Boot e mais de 5 anos de experiência na área de TI.
+O site apresenta minha experiência, especialidades, projetos e certificados, e recebe mensagens por um formulário de contato.
 
-A aplicação foi planejada para operar de forma pública e contínua no **GitHub Pages**:
-
-- **Front-end Nativo:** Desenvolvido em HTML5, CSS3 e JavaScript (ES6+), sem uso de bibliotecas ou frameworks.
-- **Integração com Backend em Java:** O formulário de contato utiliza uma API REST desenvolvida em Java dedicada ao envio seguro de mensagens.
-- **Portfólio:** Exibe projetos práticos que integram tecnologias, como o **Gerador de QR Code** com armazenamento em nuvem via **Bucket Amazon S3** e outros projetos.
+- **Front-end nativo:** sem frameworks e sem etapa de build.
+- **Backend próprio:** o formulário envia os dados para a [portfolio-api](https://github.com/Rubimze/portfolio-api), feita em Java 21 e Spring Boot.
+- **Publicação contínua:** cada push na `main` atualiza o site no GitHub Pages.
 
 ---
 
-## ⚙️ Arquitetura e Fluxo de Integração
+## 🚀 Tecnologias
 
-### Fluxo da API de Contato (Java Backend)
+| Tecnologia | Uso no projeto |
+| :--- | :--- |
+| **HTML5** | Marcação semântica, atributos ARIA e metadados de SEO |
+| **CSS3** | Variáveis de tema, Grid, Flexbox, `backdrop-filter` e animações |
+| **JavaScript ES6+** | Tema, menu, navegação, carrosséis e envio do formulário |
+| **Bootstrap Icons** | Ícones, via jsDelivr |
+| **Google Fonts** | Poppins nos textos e JetBrains Mono nos trechos de código |
 
-O envio de mensagens do formulário de contato ocorre de forma assíncrona, desacoplando o cliente estático hospedado no GitHub Pages do microsserviço de backend:
+---
+
+## 🛠️ Funcionalidades
+
+### Tema claro e escuro
+A escolha fica salva no `localStorage`. Um script no `<head>` aplica o tema antes da primeira pintura, para a página não piscar em branco.
+
+### Logo que acompanha a navegação
+O argumento de `rubim.dev(inicio);` é apagado e digitado de novo conforme a seção visível, com um cursor piscando como o de um terminal.
+
+### Carrosséis de projetos e certificados
+- Rolagem automática, que inverte a direção nas extremidades.
+- Pausa ao passar o mouse, tocar na tela ou navegar pelo teclado.
+- Arraste com o mouse sem abrir links por engano, além de uma barra de rolagem interativa.
+- Em telas largas, os projetos aparecem lado a lado, sem carrossel.
+
+### Formulário de contato
+- O botão fica bloqueado durante o envio, para evitar mensagens repetidas.
+- Depois de 6 segundos, um aviso explica que o servidor está iniciando.
+- O envio é cancelado após 60 segundos com `AbortController`.
+- Em caso de erro, os campos são preservados e o e-mail de contato aparece como alternativa.
+
+### Acessibilidade e desempenho
+- Link para pular ao conteúdo, foco visível e menu mobile que fecha com `Esc`.
+- Animações reduzidas para quem ativa `prefers-reduced-motion`.
+- Imagens de projetos e certificados com `loading="lazy"`; os certificados usam miniaturas otimizadas.
+- Scripts com `defer`, para não bloquear a leitura do HTML.
+
+---
+
+## 🔌 Integração com a API de Contato
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Visitante as Usuário / Recrutador
-    participant UI as Front-end (GitHub Pages)
-    participant API as Backend Java (REST API)
-    actor Matheus as Matheus Rubim (E-mail)
+    actor Visitante
+    participant Site as Site (GitHub Pages)
+    participant API as API Java (Render)
+    participant SMTP as Brevo (SMTP)
+    actor Matheus
 
-    Visitante->>UI: Preenche formulário e clica em "ENVIAR"
-    Note over UI: Trava botão (anti-spam), exibe "Enviando…" e arma AbortController (60s)
-    UI->>API: POST /api/contato (JSON Payload via Fetch)
-    API->>API: Valida payload e processa despacho do e-mail
-    API-->>Matheus: Notificação e mensagem entregues na caixa postal
-    API-->>UI: Retorna HTTP 200 OK
-    Note over UI: Exibe alerta de sucesso, limpa inputs e restaura botão
+    Visitante->>Site: Preenche e envia o formulário
+    Site->>API: POST /api/contato (JSON)
+    API->>API: Confere origem, tamanho, campos e limite de envios
+    API->>SMTP: Envia o e-mail
+    SMTP-->>Matheus: Entrega a mensagem
+    API-->>Site: 200 OK
+    Site-->>Visitante: Confirma o envio
 ```
 
----
+**Endpoint:** `POST https://portfolio-api-kg2u.onrender.com/api/contato`
+
+```json
+{
+  "nome": "João da Silva",
+  "email": "joao.silva@exemplo.com",
+  "celular": "(31) 99999-9999",
+  "mensagem": "Olá, Matheus! Gostaria de conversar sobre uma vaga."
+}
+```
+
+| Resposta | O que o visitante vê |
+| :--- | :--- |
+| `200` | Confirmação do envio; o formulário é limpo |
+| `4xx` ou `5xx` | Aviso de que a mensagem não foi enviada, com o e-mail de contato |
+| Sem resposta em 60 segundos | Orientação para enviar de novo ou escrever por e-mail |
+| Falha de conexão | Orientação para verificar a internet ou escrever por e-mail |
+
+As validações, os limites e os códigos de erro estão descritos no [README da API](https://github.com/Rubimze/portfolio-api#readme).
 
 ---
 
-## 🚀 Tecnologias Utilizadas
+## 💼 Projetos em Destaque
 
-| Tecnologia | Categoria | Finalidade no Projeto |
+| Projeto | Descrição | Tecnologias |
 | :--- | :--- | :--- |
-| **HTML5** | Estruturação | Marcação semântica (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`), acessibilidade ARIA e SEO. |
-| **CSS3** | Estilização | Design system baseado em Variáveis CSS, Flexbox, CSS Grid, Glassmorphism (`backdrop-filter`) e `@keyframes`. |
-| **JavaScript ES6+** | Lógica de Cliente | Manipulação de DOM, `requestAnimationFrame` (60 FPS no scroll), `AbortController`, suporte a arraste e gestão em `localStorage`. |
-| **Java (Backend)** | Integração de API | API REST responsável pelo recebimento e processamento das mensagens do formulário de contato. |
-| **Bootstrap Icons** | Iconografia | Ícones vetoriais integrados via CDN. |
-| **Google Fonts** | Tipografia | Família tipográfica *Poppins* carregada de forma otimizada via `preconnect`. |
-
----
-
-## 🛠️ Funcionalidades e Diferenciais
-
-### 1. Tema Dinâmico (Dark/Light) & Anti-FOUC
-- **Prevenção de FOUC (Flash of Unstyled Content):** Uma rotina síncrona no `<head>` intercepta a pintura inicial da tela, aplicando o atributo `data-theme="dark"` imediatamente caso essa tenha sido a preferência salva pelo usuário:
-  ```html
-  <script>
-      if (localStorage.getItem('tema') === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
-      }
-  </script>
-  ```
-- **Variáveis CSS Centralizadas:** A troca de tema no botão modifica variáveis nativas de cores, sombras e superfícies translúcidas em tempo real.
-- **Persistência de Estado:** Salva a escolha do usuário no `localStorage` do navegador.
-
-### 2. Cabeçalho Inteligente (Smart Sticky Header)
-- **Otimização com `requestAnimationFrame` (rAF):** O monitoramento da rolagem é executado em sincronia com a GPU do navegador, evitando gargalos de renderização e perda de frames.
-- **Comportamento Reativo:**
-  - Adiciona sombra (`header-com-sombra`) a partir de `50px` de deslocamento.
-  - Oculta o cabeçalho ao rolar para baixo e o reexibe ao rolar para cima, aprimorando a leitura em telas menores.
-- **Scroll Padding:** Configurado com `scroll-padding-top: 100px` para impedir que o cabeçalho fixo cubra os títulos das seções ao navegar.
-
-### 3. Carrosséis Bidirecionais com Auto-Scroll e Scrubbing
-Implementado nativamente em [menu.js](menu.js) para as seções de **Projetos** e **Certificados**:
-- **Auto-Scroll:** Movimentação contínua que inverte a direção ao alcançar as extremidades.
-- **Pausa Inteligente & Acessibilidade:** O carrossel pausa automaticamente ao passar o mouse, ao tocar na tela ou ao navegar com teclado via `Tab`.
-- **Drag-to-Scroll (Mouse):** Suporte a clique e arraste com o mouse para rolagem horizontal, prevenindo a abertura acidental de links durante o movimento.
-- **Barra de Scrubbing Interativa:** O usuário pode clicar ou arrastar diretamente na barra de rolagem inferior para navegar pela lista.
-
-### 4. Formulário Resiliente com Anti-Spam e AbortController
-A rotina em [contato.js](contato.js) trata a integração de rede com práticas defensivas:
-- **Proteção Contra SPAM e Cliques Múltiplos:** Ao enviar, o botão é bloqueado (`disabled = true`), a opacidade é reduzida e o rótulo é alterado para `"Enviando…"`. Após 6 segundos de espera, um aviso explica que o servidor está iniciando.
-- **Mecanismo Anti-Timeout (AbortController):** Como servidores em nuvem gratuita podem entrar em estado de dormência (*cold start*), um temporizador de 60 segundos com `AbortController` evita travamentos:
-  ```javascript
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 60000);
-  ```
-- **Tratamento de Erros:**
-  - `AbortError`: Informa que o servidor demorou e orienta a reenviar ou escrever por e-mail.
-  - A mensagem de sucesso some em 8 segundos; a de erro permanece até o próximo envio.
-
-### 5. Mobile-First e Dynamic Viewport
-- **Ajuste Dinâmico no Mobile:** O menu lateral adota a unidade `100dvh` (*Dynamic Viewport Height*), impedindo cortes visuais provocados pelas barras dinâmicas do Safari (iOS) e Chrome (Android).
-- **Overflow:** O contêiner `.overflow-wrapper` isola vazamentos laterais mantendo o `position: sticky` do cabeçalho.
-
-### 6. Identidade Visual Glassmorphism & Blobs Animados
-- **Superfícies de Vidro:** Efeito fosco com `backdrop-filter: blur(12px)` e bordas translúcidas.
-- **Blobs em Animação:** Fundo flutuantes via `@keyframes blob-float` que garantem dinamismo visual sem comprometer a leitura.
+| **[Gerador de QR Code](https://qrcode-front-rust.vercel.app/)** ([código](https://github.com/Rubimze/qr-code-generator)) | Gera QR Codes e armazena as imagens no Amazon S3 | Java 21, Spring Boot, AWS S3, Docker |
+| **[Cadastro Clientes API](https://github.com/Rubimze/projeto-cadastro-clientes)** | CRUD de clientes, com endereço consultado no ViaCEP | Java 25, Spring Boot, JPA/Hibernate, OpenFeign, H2, Swagger |
+| **[DSList](https://github.com/Rubimze/projeto-java-spring)** | API de listas de jogos com reordenação | Java 21, Spring Boot, JPA/Hibernate, Maven |
 
 ---
 
@@ -125,123 +122,59 @@ A rotina em [contato.js](contato.js) trata a integração de rede com práticas 
 
 ```text
 portfolio-site/
-│
-├── index.html              # Estrutura, marcação e SEO
-├── style.css               # Design system, variáveis de tema, glassmorphism e media queries
-├── contato.js              # Integração do formulário, validação, AbortController e AJAX
-├── menu.js                 # Dark mode, sticky header e carrossel interativo
-│
-├── docs/                   # Documentos oficiais para download
-│   └── Curriculo - Matheus Rubim de Sousa - DevJava.pdf
-│
-└── images/                 # Ativos de mídia, logotipos e capturas de tela
-    ├── Logo cabeçalho.png
-    ├── QRCode.png
-    ├── thumbs/             # Miniaturas otimizadas exibidas nos cards
-    └── certificados/       # Comprovantes em PDF e imagens de certificados
+├── index.html          # Conteúdo, marcação e SEO
+├── style.css           # Temas, layout e responsividade
+├── menu.js             # Tema, menu, navegação, logo e carrosséis
+├── contato.js          # Envio do formulário
+├── favicon.svg
+├── docs/               # Currículo em PDF
+└── images/
+    ├── thumbs/         # Miniaturas exibidas nos cards
+    └── certificados/   # Certificados em PDF
 ```
 
 ---
 
-## 🌐 Hospedagem e Publicação (GitHub Pages)
+## ▶️ Como Executar
 
-O portfólio é publicado através do **GitHub Pages**:
+Basta servir a pasta com qualquer servidor estático. Com Python 3:
 
-- **URL de Produção:** [https://rubimze.github.io/portfolio-site/](https://rubimze.github.io/portfolio-site/)
-- **Deploy Automático:** Qualquer alteração enviada para a branch `main` do repositório é automaticamente publicada e propagada na CDN global do GitHub.
-- **Zero Build Step:** Por ser construído com tecnologias web nativas, dispensa ferramentas de transpilação ou build (`npm build`, `vite`, `webpack`), carregando os arquivos diretamente no navegador.
-
----
-
-## 🔌 Integração com a API de Contato
-
-A interface se comunica com o backend em **Java** através da seguinte rota REST:
-
-### Endpoint: `POST /api/contato`
-
-- **URL:** `https://portfolio-api-kg2u.onrender.com/api/contato`
-- **Cabeçalhos:** `Content-Type: application/json`
-
-#### Formato do Payload JSON
-```json
-{
-  "nome": "João da Silva",
-  "email": "joao.silva@exemplo.com",
-  "celular": "+55 31 99999-9999",
-  "mensagem": "Olá Matheus, gostaria de conversar sobre oportunidades na área de desenvolvimento Java."
-}
+```bash
+git clone https://github.com/Rubimze/portfolio-site.git
+cd portfolio-site
+python3 -m http.server 8080
 ```
 
-#### Tratamento de Respostas da API
-| Código / Evento | Cenário | Resposta da Interface |
-| :--- | :--- | :--- |
-| `200 OK` / `201 Created` | Mensagem gravada e encaminhada com sucesso | Notificação de sucesso verde, formulário limpo (`reset()`) e botão restaurado. |
-| `4xx` / `5xx` | Erro de validação ou indisponibilidade no servidor | Notificação de erro e campos preservados para reenvio. |
-| `AbortError` (60s) | Tempo limite atingido (*cold start* do servidor) | Notificação orientando o usuário a clicar novamente para enviar. |
+Depois, abra `http://localhost:8080`.
+
+> A API aceita chamadas somente do site publicado. Para testar o formulário localmente, execute também a [portfolio-api](https://github.com/Rubimze/portfolio-api#readme) com `CORS_ALLOWED_ORIGINS=http://localhost:8080` e altere a constante `API_CONTATO` em `contato.js`.
 
 ---
 
-## 💼 Projetos em Destaque no Portfólio
+## 🎓 Experiência e Formação
 
-### Gerador de QR Code (Java + Amazon S3)
-- **Aplicação Online:** [qrcode-front-rust.vercel.app](https://qrcode-front-rust.vercel.app/)
-- **Tecnologias:** Java 21, Spring Boot, **Amazon AWS (S3 Bucket)**, Docker.
-- **Diferencial de Arquitetura:**
-  - Processa a geração do QR Code em memória via microsserviço Java.
-  - Realiza o upload automatizado do arquivo PNG diretamente para um **Bucket no Amazon S3**, garantindo armazenamento seguro, durabilidade e escalabilidade.
-  - Retorna a URL pública/CDN do S3 para renderização e download direto na aplicação cliente.
+**Experiência**
+- **Analista Google Workspace**, RW3 Tecnologia (TJMG): abr. 2026 até o momento
+- **Analista Técnico N2**, Bagy-Tray (LWSA): nov. 2021 a abr. 2026
+- **Auxiliar de TI**, CNH Industrial Brasil: ago. 2019 a jul. 2021
 
-### Cadastro Clientes API
-- **Tecnologias:** Java 21, Spring Boot, JPA / Hibernate, H2 Database, Maven, Swagger / OpenAPI.
-- **Funcionalidades:** CRUD de clientes com persistência relacional, validação de integridade e documentação interativa de rotas.
+**Formação**
+- **Pós-graduação em Tecnologia Java**, UTFPR (em andamento)
+- **Graduação em Análise e Desenvolvimento de Sistemas**, Centro Universitário Una (2.030 horas)
 
-### DSList
-- **Tecnologias:** Java 21, Spring Boot, Spring Data JPA, Maven.
-- **Funcionalidades:** API RESTful para consulta, catalogação e reordenação de coleções de jogos com manipulação de índices de lista.
-
----
-
-## 💼 Experiência Profissional & Certificações
-
-### Histórico Profissional
-- **Especialista em Governança Google Workspace @ RW3 Tecnologia (TJMG)** *(Abr 2026 – Presente)*  
-  Desenvolvimento de automações em JavaScript para provisionamento de usuários, sincronismo de identidades entre Active Directory (AD) e Google Cloud, e auditoria de políticas de segurança.
-- **Analista Técnico N2 @ Bagy-Tray (LWSA)** *(Nov 2021 – Abr 2026)*  
-  Debugging avançado com Chrome DevTools, análise de payloads HTTP/REST, consultas complexas em SQL para investigação de causa raiz e sustentação de integrações de microsserviços.
-- **Auxiliar de TI @ CNH Industrial Brasil** *(Ago 2019 – Jul 2021)*  
-  Administração de servidores, governança de acessos e sustentação de infraestrutura.
-
-### Formação Acadêmica & Certificações
-- **Graduação em Análise e Desenvolvimento de Sistemas** — Centro Universitário UNA (2.030 hrs)
-- **Networking Essentials** — Cisco Networking Academy (70 hrs)
-- **Java Completo e Programação Orientada a Objetos** — Udemy / Prof. Nélio Alves (54 hrs)
-- **Bootcamp Backend Java & AWS** — Digital Innovation One (DIO) / CI&T (72 hrs)
-- **Programação Web I & II (HTML, CSS e JS)** — PRODABEL (46 hrs)
-- **Imersão GoogleDay** — EJEF / TJMG (13 hrs)
-
----
-
-## 📊 Boas Práticas e Qualidade de Software
-
-- **HTML Semântico:** Estrutura que favorece a indexação de motores de busca (SEO) e o consumo por tecnologias assistivas (A11y).
-- **Zero Third-Party Bloat:** Ausência de bibliotecas JS desnecessárias, garentindo velocidade de carregamento.
-- **Carregamento Otimizado:** Uso da `defer` para não bloquear o parsing inicial do HTML.
-- **Carregamento de Imagens Sob Demanda:** Implementação de loading="lazy" para deferir o download de imagens fora do viewport inicial (off-screen), combinada com fetchpriority="high" no logotipo principal para otimizar o tempo de renderização do Largest Contentful Paint (LCP).
+**Cursos**
+- **Networking Essentials**, Cisco Networking Academy (70 horas)
+- **Java Completo e POO**, Udemy (54 horas)
+- **Bootcamp Backend Java & AWS**, DIO / CI&T (72 horas)
+- **Programação Web I e II**, PRODABEL (46 horas)
+- **Imersão GoogleDay**, EJEF / TJMG (13 horas)
 
 ---
 
 ## 👤 Autor
 
-**Matheus Rubim de Sousa**  
-*Desenvolvedor Backend Java | Analista de TI*
+**Matheus Rubim de Sousa**, Desenvolvedor Backend Java em Belo Horizonte, MG
 
 - **LinkedIn:** [linkedin.com/in/matheusrubim](https://www.linkedin.com/in/matheusrubim/)
 - **GitHub:** [@Rubimze](https://github.com/Rubimze)
 - **E-mail:** [contatorubimze@gmail.com](mailto:contatorubimze@gmail.com)
-- **Localização:** Belo Horizonte, MG — Brasil
-
----
-
-<div align="center">
-  <sub>Desenvolvido por Matheus Rubim.</sub>
-</div>
