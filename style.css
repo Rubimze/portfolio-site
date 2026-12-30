@@ -17,7 +17,8 @@
     --surface: rgba(255, 255, 255, 0.75);
     --line: rgba(31, 41, 55, 0.12);
     --success: #047857;
-    --error: #B91C1C;
+    --error: #991B1B;
+    --error-borda: #DC2626;
     --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --code-arg: #047857;
     /* Verde esmeralda para parâmetro ativo (contraste AA no light mode) */
@@ -52,6 +53,7 @@
     --line: rgba(156, 163, 175, 0.18);
     --success: #34D399;
     --error: #FCA5A5;
+    --error-borda: #F87171;
     --code-arg: #34D399;
     /* Verde menta estilo IDE para parâmetro no dark mode */
     --code-arg-bg: rgba(52, 211, 153, 0.14);
@@ -1250,6 +1252,23 @@ form textarea:focus {
 [data-theme="dark"] form input:focus,
 [data-theme="dark"] form textarea:focus {
     box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.3);
+}
+
+/* Campo pendente: o vermelho continua visível mesmo com o campo em foco */
+form .campo [aria-invalid="true"] {
+    border-color: var(--error-borda);
+    box-shadow: 0 0 0 1px var(--error-borda);
+}
+
+form .campo [aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 1px var(--error-borda), 0 0 0 4px rgba(239, 68, 68, 0.25);
+}
+
+.campo-erro {
+    margin-top: 6px;
+    color: var(--error);
+    font-size: 14px;
+    font-weight: 500;
 }
 
 form textarea {

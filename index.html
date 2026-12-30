@@ -500,19 +500,23 @@
                     <form id="form-contato">
                         <div class="campo">
                             <label for="nome">Nome completo</label>
-                            <input type="text" id="nome" name="nome" autocomplete="name" maxlength="100" required>
+                            <input type="text" id="nome" name="nome" autocomplete="name" maxlength="100" required aria-describedby="nome-erro">
+                            <p id="nome-erro" class="campo-erro" hidden></p>
                         </div>
                         <div class="campo">
                             <label for="email">E-mail</label>
-                            <input type="email" id="email" name="email" autocomplete="email" maxlength="254" required>
+                            <input type="email" id="email" name="email" autocomplete="email" maxlength="254" required aria-describedby="email-erro">
+                            <p id="email-erro" class="campo-erro" hidden></p>
                         </div>
                         <div class="campo">
                             <label for="celular">Celular (opcional)</label>
-                            <input type="tel" id="celular" name="celular" autocomplete="tel" maxlength="30">
+                            <input type="tel" id="celular" name="celular" autocomplete="tel" maxlength="30" aria-describedby="celular-erro">
+                            <p id="celular-erro" class="campo-erro" hidden></p>
                         </div>
                         <div class="campo">
                             <label for="mensagem">Mensagem</label>
-                            <textarea id="mensagem" name="mensagem" maxlength="5000" required></textarea>
+                            <textarea id="mensagem" name="mensagem" maxlength="5000" required aria-describedby="mensagem-erro"></textarea>
+                            <p id="mensagem-erro" class="campo-erro" hidden></p>
                         </div>
 
                         <div class="mrs-contato mrs-enviar">

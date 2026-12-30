@@ -56,13 +56,41 @@ async function explicarErro(response) {
     return { texto: `A mensagem não foi enviada. Tente de novo ou escreva para ${EMAIL_CONTATO}.` };
 }
 
+const AVISOS_VAZIO = {
+    nome: 'Preencha seu nome.',
+    email: 'Preencha seu e-mail.',
+    mensagem: 'Escreva sua mensagem.'
+};
+
+// "required" aceita campos só com espaços; aqui eles contam como vazios
+function avisoDoCampo(campo) {
+    if (campo.required && !campo.value.trim() && !campo.validity.badInput) return AVISOS_VAZIO[campo.name];
+    if (!campo.validity.valid) return 'Digite um e-mail válido, como nome@exemplo.com.';
+    return '';
+}
+
+function marcarCampo(campo, aviso) {
+    const erro = document.getElementById(`${campo.id}-erro`);
+    if (aviso) campo.setAttribute('aria-invalid', 'true');
+    else campo.removeAttribute('aria-invalid');
+    erro.textContent = aviso;
+    erro.hidden = !aviso;
+}
+
 const formContato = document.getElementById('form-contato');
 const msgRetorno = document.getElementById('msg-retorno');
 
 if (formContato && msgRetorno) {
     const btnEnviar = formContato.querySelector('button[type="submit"]');
     const textoOriginal = btnEnviar.textContent;
+    const campos = [...formContato.querySelectorAll('input, textarea')];
     let limparMsgTimeout = null;
+
+    // Os avisos da página substituem o balão do navegador, que mostra um campo por vez
+    formContato.noValidate = true;
+    formContato.addEventListener('input', ({ target }) => {
+        if (target.hasAttribute('aria-invalid')) marcarCampo(target, avisoDoCampo(target));
+    });
 
     const mostrarMensagem = (texto = '', tipo = '') => {
         clearTimeout(limparMsgTimeout);
@@ -91,11 +119,11 @@ if (formContato && msgRetorno) {
             payload[campo] = String(dados.get(campo) || '').trim();
         });
 
-        // "required" aceita campos só com espaços; aqui eles são barrados
-        const campoVazio = ['nome', 'mensagem'].find(campo => !payload[campo]);
-        if (campoVazio) {
-            mostrarMensagem('Preencha seu nome e a mensagem antes de enviar.', 'erro');
-            document.getElementById(campoVazio).focus();
+        campos.forEach(campo => marcarCampo(campo, avisoDoCampo(campo)));
+        const campoPendente = campos.find(campo => campo.hasAttribute('aria-invalid'));
+        if (campoPendente) {
+            mostrarMensagem();
+            campoPendente.focus();
             return;
         }
 
@@ -120,8 +148,14 @@ if (formContato && msgRetorno) {
 
             if (!response.ok) {
                 const { texto, campo } = await explicarErro(response);
-                mostrarMensagem(texto, 'erro');
-                if (campo) document.getElementById(campo).focus();
+                if (campo) {
+                    const campoRecusado = document.getElementById(campo);
+                    mostrarMensagem();
+                    marcarCampo(campoRecusado, texto);
+                    campoRecusado.focus();
+                } else {
+                    mostrarMensagem(texto, 'erro');
+                }
                 return;
             }
 
