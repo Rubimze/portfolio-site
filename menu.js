@@ -86,8 +86,7 @@ const linksDesktop = document.querySelectorAll('.menu-desktop a');
 
 let secoesOffsets = [];
 let estadoLogoAtual = 'inicio';
-let typingInterval = null;
-let highlightTimeout = null;
+let digitacaoTimeout = null;
 let navegacaoProgramaticaAtiva = false;
 let scrollAnimId = null;
 
@@ -99,18 +98,14 @@ function atualizarOffsetsSecoes() {
     }));
 }
 
-// Anima a troca do argumento estilo digitação em IDE + destaque luminoso
+const APAGAR_MS = 25;
+const ESCREVER_MS = 45;
+
+// Troca o argumento como em um terminal: apaga letra por letra e digita a nova palavra
 function animarTrocaEstadoLogo(novoEstado) {
     if (!headerCodeArg) return;
 
-    if (typingInterval) {
-        clearInterval(typingInterval);
-        typingInterval = null;
-    }
-    if (highlightTimeout) {
-        clearTimeout(highlightTimeout);
-        highlightTimeout = null;
-    }
+    clearTimeout(digitacaoTimeout);
 
     if (prefereMovimentoReduzido.matches) {
         headerCodeArg.textContent = novoEstado;
@@ -118,24 +113,29 @@ function animarTrocaEstadoLogo(novoEstado) {
         return;
     }
 
+    // O espaço de largura zero mantém a altura do argumento quando ele fica vazio
+    const VAZIO = '\u200B';
+    let texto = headerCodeArg.textContent.replace(VAZIO, '');
+    let apagando = true;
     headerCodeArg.classList.add('is-updating');
-    let index = 1;
-    headerCodeArg.textContent = novoEstado.slice(0, index);
 
-    typingInterval = setInterval(() => {
-        index++;
-        headerCodeArg.textContent = novoEstado.slice(0, index);
-
-        if (index >= novoEstado.length) {
-            clearInterval(typingInterval);
-            typingInterval = null;
-
-            highlightTimeout = setTimeout(() => {
-                headerCodeArg.classList.remove('is-updating');
-                highlightTimeout = null;
-            }, 550);
+    const passo = () => {
+        if (apagando && texto.length > 0) {
+            texto = texto.slice(0, -1);
+        } else {
+            apagando = false;
+            texto = novoEstado.slice(0, texto.length + 1);
         }
-    }, 28);
+        headerCodeArg.textContent = texto || VAZIO;
+
+        if (!apagando && texto === novoEstado) {
+            headerCodeArg.classList.remove('is-updating');
+            return;
+        }
+        digitacaoTimeout = setTimeout(passo, apagando ? APAGAR_MS : ESCREVER_MS);
+    };
+
+    passo();
 }
 
 function definirEstadoLogo(novoEstado) {
